@@ -12,7 +12,7 @@ I'm a computer science student at Uganda Christian University, and this site is 
 - **Has a real pulse.** The heartbeat line in the footer comes from an automated pipeline, not a hard-coded value. More on that below.
 - **Works for everyone.** Pure black with system fonts, keyboard friendly, 44 px touch targets, and everything stops moving for anyone who prefers reduced motion.
 
-The design came out of a study of other portfolio sites, kept in `redesign/` (six drawings, the chosen one is `06-terminal-first`, and the research behind it).
+The design came out of a study of about 10,000 other portfolio sites and hiring research (see the git history before the commit that removed `redesign/`).
 
 ## How the heartbeat works
 
@@ -49,7 +49,6 @@ content/        Everything you read on the site, and its README
 src/            The page shell, client scripts, styles, workers and starter scripts
 scripts/        build.mjs (the generator) and check.mjs (validation)
 public/         Images, CV, icons and _headers
-redesign/       The design study and the six drawings
 .github/        The heartbeat workflow
 ```
 
