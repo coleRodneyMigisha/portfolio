@@ -13,7 +13,7 @@ Files starting with `_` are ignored. The build stops with the file and field nam
 
 ## Project and research fields
 
-Required: `title`, `slug` (same as the file name), `kind` (`project` or `research`), `summary`, `status`, `tags` (list), `group`, `date` (`2026-12`), `level`, `team` (true marks a project done with other people: it gets the star in `ls`), `image` (`""` or a path under `public/`), `links` (list of `label` and `url`), `order` (lower comes first), `visible`.
+Required: `title`, `slug` (same as the file name), `kind` (`project` or `research`), `summary`, `status`, `tags` (list), `group`, `date` (`2026-12`), `level`, `team` (true marks a project done with other people: it gets a `#` in `ls`; a repo with a GitHub star gets a `*`, counted at build time from the first GitHub link and cached in `content/stars.json`), `image` (`""` or a path under `public/`), `links` (list of `label` and `url`), `order` (lower comes first), `visible`.
 
 Optional:
 

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { ROOT, SITE_URL, loadContent } from './lib/content.mjs';
 import { minifyJs } from './lib/minify.mjs';
 import { copyPyodide } from './lib/pyodide.mjs';
+import { loadStars } from './lib/stars.mjs';
 import * as R from './lib/render.mjs';
 
 const OUT = path.join(ROOT, 'out');
@@ -39,9 +40,11 @@ const starters = {
   python: starter('python', 'py', [['hello.py', 'python-hello.py'], ['primes.py', 'python-primes.py']]),
   javascript: starter('javascript', 'js', [['hello.js', 'javascript-hello.js'], ['fizzbuzz.js', 'javascript-fizzbuzz.js']]),
 };
-const clientItems = [...c.projects, ...c.research].map((it) => ({
+const allItems = [...c.projects, ...c.research];
+const stars = await loadStars(allItems);
+const clientItems = allItems.map((it) => ({
   slug: it.slug, title: it.title, kind: it.kind, status: it.status, dateLabel: it.dateLabel, group: it.group, tags: it.tags,
-  summary: it.summary, outcome: it.outcome, team: it.team, links: it.links, image: it.image, imgW: it.imgW, imgH: it.imgH,
+  summary: it.summary, outcome: it.outcome, team: it.team, stars: stars[it.slug], links: it.links, image: it.image, imgW: it.imgW, imgH: it.imgH,
   demo: it.demo, lab: it.lab, stage: it.stage,
 }));
 const data = {

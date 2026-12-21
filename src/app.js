@@ -16,8 +16,9 @@ const norm = (s) => String(s).toLowerCase().replace(/_/g, '-').replace(/\/+$/, '
 const bySlug = Object.fromEntries(items.map((i) => [i.slug, i]));
 const find = (name) => bySlug[norm(String(name).split('/').filter(Boolean).pop() || '')];
 const demoSlugs = items.filter((i) => i.demo).map((i) => i.slug);
-const featured = (i) => !!i.team;
-const sorted = (list) => [...list].sort((a, b) => featured(b) - featured(a) || a.slug.localeCompare(b.slug));
+const team = (i) => !!i.team, starred = (i) => i.stars > 0;
+const rank = (i) => 2 * team(i) + starred(i);
+const sorted = (list) => [...list].sort((a, b) => rank(b) - rank(a) || a.slug.localeCompare(b.slug));
 const dirs = {
   projects: sorted(items.filter((i) => i.kind === 'project')),
   lab: sorted(items.filter((i) => i.lab)),
@@ -194,8 +195,8 @@ function listing(node) {
   if (p.length === 2) return `README.md  ${co('peek')}  ${co('try-out')}\n<span class="mut"># peek shows the details, try-out opens a demo if there is one</span>`;
   const inLab = p[0] === 'lab', list = dirs[p[0]];
   const rows = list.map((it) =>
-    `<button type="button" class="e" data-run="peek ${it.slug}"><span class="n">${featured(it) && p[0] === 'projects' ? co('*') : ''}${esc(it.slug)}/${it.demo ? ' <span class="mut">[demo]</span>' : ''}</span>${dot(shownStatus(it, inLab))}</button>`).join('');
-  return `<div class="lsg">${rows}</div>` + (p[0] === 'projects' ? `<div class="mut">${co('*')} team project &nbsp; [demo] try-out works</div>` : '');
+    `<button type="button" class="e" data-run="peek ${it.slug}"><span class="n">${p[0] === 'projects' ? (team(it) ? co('#') : '') + (starred(it) ? co('*') : '') : ''}${esc(it.slug)}/${it.demo ? ' <span class="mut">[demo]</span>' : ''}</span>${dot(shownStatus(it, inLab))}</button>`).join('');
+  return `<div class="lsg">${rows}</div>` + (p[0] === 'projects' ? `<div class="mut">${co('#')} team project &nbsp; ${list.some(starred) ? co('*') + ' GitHub star &nbsp; ' : ''}[demo] try-out works</div>` : '');
 }
 
 function peekPanel(it) {
@@ -214,6 +215,7 @@ function peekPanel(it) {
     + row('name', `<b>${esc(it.title)}</b> <span class="mut">(${esc(it.slug)})</span>`)
     + row('status', dot(it.status) + (it.lab ? ` <span class="mut">lab: stage ${it.stage} of 4, ${STAGES[it.stage - 1]}</span>` : ''))
     + row('date', esc(it.dateLabel)) + row('group', esc(it.group)) + row('stack', tags) + row('summary', esc(it.summary))
+    + (it.stars > 0 ? row('stars', co('*') + ' ' + it.stars + ' on GitHub') : '')
     + row('outcome', it.outcome ? esc(it.outcome) : '<span class="mut">(to be added)</span>')
     + row('links', ls)
     + row('demo', it.demo ? `<span class="ok"><i class="pd">&#9679;</i> yes:</span> <button type="button" class="lk co" data-run="try-out ${it.slug}">try-out ${it.slug}</button>` : '<span class="mut">not yet</span>')
