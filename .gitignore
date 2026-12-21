@@ -8,3 +8,5 @@ coverage/
 .env*
 bun.lock
 bun.lockb
+# univenv keeps its own pnpm lockfile locally; the repo uses package-lock.json (npm)
+pnpm-lock.yaml
