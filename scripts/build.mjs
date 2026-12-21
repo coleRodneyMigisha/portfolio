@@ -41,7 +41,7 @@ const starters = {
 };
 const clientItems = [...c.projects, ...c.research].map((it) => ({
   slug: it.slug, title: it.title, kind: it.kind, status: it.status, dateLabel: it.dateLabel, group: it.group, tags: it.tags,
-  summary: it.summary, outcome: it.outcome, links: it.links, image: it.image, imgW: it.imgW, imgH: it.imgH,
+  summary: it.summary, outcome: it.outcome, team: it.team, links: it.links, image: it.image, imgW: it.imgW, imgH: it.imgH,
   demo: it.demo, lab: it.lab, stage: it.stage,
 }));
 const data = {

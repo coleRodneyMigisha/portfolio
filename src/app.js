@@ -16,7 +16,7 @@ const norm = (s) => String(s).toLowerCase().replace(/_/g, '-').replace(/\/+$/, '
 const bySlug = Object.fromEntries(items.map((i) => [i.slug, i]));
 const find = (name) => bySlug[norm(String(name).split('/').filter(Boolean).pop() || '')];
 const demoSlugs = items.filter((i) => i.demo).map((i) => i.slug);
-const featured = (i) => !!i.outcome;
+const featured = (i) => !!i.team;
 const sorted = (list) => [...list].sort((a, b) => featured(b) - featured(a) || a.slug.localeCompare(b.slug));
 const dirs = {
   projects: sorted(items.filter((i) => i.kind === 'project')),
@@ -195,7 +195,7 @@ function listing(node) {
   const inLab = p[0] === 'lab', list = dirs[p[0]];
   const rows = list.map((it) =>
     `<button type="button" class="e" data-run="peek ${it.slug}"><span class="n">${featured(it) && p[0] === 'projects' ? co('*') : ''}${esc(it.slug)}/${it.demo ? ' <span class="mut">[demo]</span>' : ''}</span>${dot(shownStatus(it, inLab))}</button>`).join('');
-  return `<div class="lsg">${rows}</div>` + (p[0] === 'projects' ? `<div class="mut">${co('*')} featured &nbsp; [demo] try-out works</div>` : '');
+  return `<div class="lsg">${rows}</div>` + (p[0] === 'projects' ? `<div class="mut">${co('*')} team project &nbsp; [demo] try-out works</div>` : '');
 }
 
 function peekPanel(it) {
