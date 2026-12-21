@@ -22,7 +22,7 @@ order: 16
 lab: true
 stage: 4
 demo: "maktaba"
-visible: false
+visible: true
 ---
 
 ## Why

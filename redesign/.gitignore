@@ -1,0 +1,3 @@
+research/*.jsonl
+research/*.log
+research/harvest_done*.txt

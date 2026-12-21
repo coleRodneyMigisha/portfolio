@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dossier · Dimensional Drawing</title>
+<style>
+/* Three sheets: 1 mobile 390, 2 desktop 1280, 3 colour. Sheets 1-2 strictly grayscale. Sheet 3 may use colour. */
+:root{--paper:#ececec;--sheet:#ffffff;--ink:#111;--ink2:#444;--ink3:#7a7a7a;--fill:#f3f3f3;--fill2:#e0e0e0;--f:"Trebuchet MS",Arial,sans-serif;--m:Consolas,monospace;color-scheme:light}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f)}
+.wrap{max-width:1760px;margin:0 auto;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.scroll{overflow-x:auto;background:var(--sheet);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+svg{display:block;width:100%;min-width:1100px;height:auto}
+.tb{background:var(--sheet);border:1.2px solid var(--ink);border-radius:16px;overflow:hidden;display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr;margin-bottom:24px}
+.tb>div{border-right:.8px solid var(--ink);border-bottom:.8px solid var(--ink);padding:10px 14px;min-width:0}
+.tb>div:nth-child(4),.tb>div:nth-child(7){border-right:0}
+.tb .big{grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.tb h1{font-size:clamp(28px,4vw,44px);line-height:1;margin:4px 0 0;font-weight:400;letter-spacing:.1em;text-transform:uppercase}
+.lbl{text-transform:uppercase;letter-spacing:.06em;font-size:9.5px;color:var(--ink2)}
+.tb .v{font-size:13px;margin-top:2px;letter-spacing:.05em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.tb .big .v{font-size:11px;color:var(--ink2);line-height:1.6}
+.tb .notes{grid-column:1/-1;border-right:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 24px;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;line-height:1.9}
+.tb .notes ol{margin:4px 0 0;padding-left:20px}
+.tb .nh{font-weight:700;font-size:13px;letter-spacing:.06em}.tb .nh span{font-weight:400;font-size:11.5px;margin-left:6px}
+.tb .figs{grid-column:1/-1;border-right:0;border-bottom:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 18px}
+.tb .figs>div{border-left:.8px solid var(--ink);padding-left:14px}.tb .figs>div:first-child{border-left:0;padding-left:0}
+.tb .figs .v{font-size:16px;letter-spacing:.04em;text-transform:none;margin-top:4px;font-family:var(--m)}
+@media (max-width:640px){.tb{grid-template-columns:1fr 1fr}.tb .big{grid-column:1/-1;grid-row:auto}}
+.sheetwrap{margin-bottom:28px}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);padding:10px 2px 0}
+.foot b{font-weight:700;color:var(--ink)}
+/* drawing classes */
+.border{fill:none;stroke:var(--ink);stroke-width:1.2}
+.obj{fill:var(--sheet);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.well{fill:var(--fill);stroke:var(--ink);stroke-width:1}
+.slot{fill:none;stroke:var(--ink2);stroke-width:.8;stroke-dasharray:4 3}
+.hug{fill:var(--fill2);stroke:var(--ink);stroke-width:1}
+.thick{stroke-width:1.8}
+.outl{fill:none;stroke:var(--ink);stroke-width:1.6}
+.thin{fill:none;stroke:var(--ink);stroke-width:.8}
+.ph{fill:none;stroke:var(--ink3);stroke-width:.8;stroke-dasharray:14 3 3 3}
+.cl{fill:none;stroke:var(--ink3);stroke-width:.7;stroke-dasharray:16 3 2 3}
+.dl{stroke:var(--ink);stroke-width:.7;fill:none}
+.ext{stroke:var(--ink);stroke-width:.55;fill:none}
+.arrow{fill:var(--ink)}
+.hl{stroke:var(--ink2);stroke-width:.7}
+.brk{fill:none;stroke:var(--ink);stroke-width:.9}
+.dt{font:400 11px var(--f);fill:var(--ink);paint-order:stroke;stroke:var(--sheet);stroke-width:4px;stroke-linejoin:round}
+.dts{font:400 9.5px var(--f);fill:var(--ink2);letter-spacing:.06em;text-transform:uppercase;paint-order:stroke;stroke:var(--sheet);stroke-width:3px}
+.sl{font:400 8.5px var(--f);fill:var(--ink2);letter-spacing:.06em;text-transform:uppercase}
+.nt{font:400 11px var(--f);fill:var(--ink);letter-spacing:.05em;text-transform:uppercase}
+.nth{font:700 13px var(--f);fill:var(--ink);letter-spacing:.06em}
+.vt{font:400 12px var(--f);fill:var(--ink);letter-spacing:.1em;text-transform:uppercase}
+.vtb{font:400 20px var(--f);fill:var(--ink);letter-spacing:.06em}
+.nb{fill:var(--sheet);stroke:var(--ink);stroke-width:.9}
+.nbt{font:400 9.5px var(--f);fill:var(--ink)}
+.lead{stroke:var(--ink);stroke-width:.7;fill:none}
+.lead3{stroke:#8a8a8a;stroke-width:.8;fill:none}
+.dot{fill:var(--ink)}
+.th{font:400 10px var(--f);fill:var(--ink);letter-spacing:.05em;text-transform:uppercase}
+.tc{font:400 10.5px var(--f);fill:var(--ink)}
+.tm{font:400 10.5px var(--m);fill:var(--ink)}
+.tcs{font:400 9.5px var(--f);fill:var(--ink)}
+.tbk{font:400 7px var(--f);fill:var(--ink2);letter-spacing:.04em;text-transform:uppercase}
+.tbt{font:700 15px var(--f);fill:var(--ink)}
+.tbv{font:400 17px var(--f);fill:var(--ink);letter-spacing:.06em}
+.slc{font:400 8.5px var(--f);letter-spacing:.06em;text-transform:uppercase}
+.tcol{font:400 10.5px var(--f)}
+.tcolm{font:400 10.5px var(--m)}
+.hatch{fill:var(--sheet)}
+@page{size:420mm 297mm;margin:8mm}
+@media print{
+ body{background:#fff}
+ .wrap{max-width:none;padding:0}
+ .scroll{overflow:visible;box-shadow:none}
+ svg{min-width:0;width:100%}
+ .tb{margin-bottom:4px;border-radius:10px}
+ .tb .notes{display:none}
+ .tb .figs{display:none}
+ .tb>div{padding:4px 10px}
+ .tb h1{font-size:22px}
+ .tb .big .v{display:none}
+ .sheetwrap{break-after:page;margin:0}
+ .sheetwrap:last-child{break-after:auto}
+ .foot{padding-top:3px;font-size:9px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="tb">
+    <div class="big">
+      <div><div class="lbl">Portfolio UI reference · dimensional drawing</div><h1>Dossier</h1></div>
+      <div class="v">Architecture only: slots, spacing, radii, grid and colour roles. Content is out of scope.</div>
+    </div>
+    <div><div class="lbl">Dwg no.</div><div class="v">PF-04-DOSSIER</div></div>
+    <div><div class="lbl">Rev</div><div class="v">A · 2026-12-21</div></div>
+    <div><div class="lbl">Sheets</div><div class="v">3 · mobile / desktop / colour</div></div>
+    <div><div class="lbl">Units</div><div class="v">CSS px @ 1×</div></div>
+    <div><div class="lbl">Scale</div><div class="v">NTS · view scales noted</div></div>
+    <div><div class="lbl">Source</div><div class="v">Preview measured at 390 and 1280</div></div>
+    <div class="notes">
+      <div><span class="nh">NOTES:<span>(UNLESS OTHERWISE SPECIFIED)</span></span><ol>
+        <li>Do not scale from screen. Read the numbers.</li>
+        <li>Dimensions in CSS px at 1×, measured from the live preview, marked P (proposed).</li>
+        <li>Slots are placeholders. No copy is drawn.</li></ol></div>
+      <div><span class="nh" aria-hidden="true">&nbsp;</span><ol start="4">
+        <li>Every dimension is a code; values and formulas are in the tables.</li>
+        <li>HUG = sized by content · FLEX = remaining space · FILL = parent width.</li>
+        <li>REF = derived or measured reference. [TBD] = Cole decides. Sheets 1-2 grayscale; sheet 3 colour.</li></ol></div>
+    </div>
+    <div class="figs">
+      <div><div class="lbl">VM · viewport</div><div class="v">390</div></div>
+      <div><div class="lbl">VD · viewport</div><div class="v">1280</div></div>
+      <div><div class="lbl">WX · max</div><div class="v">1120</div></div>
+      <div><div class="lbl">WS · side</div><div class="v">300</div></div>
+      <div><div class="lbl">T1 · touch-min</div><div class="v">44</div></div>
+      <div><div class="lbl">H1 · cell-h</div><div class="v">72</div></div>
+      <div><div class="lbl">R1 · radius</div><div class="v">8</div></div>
+    </div>
+  </header>
+
+  <div class="sheetwrap"><div class="scroll"><svg id="sh1" viewBox="0 0 1700 1060" role="img" aria-label="Sheet 1, mobile 390: plan views of Home, Lab index and Lab page with simulator, variable tables and notes"></svg></div>
+  <div class="foot"><span>2026-12-21 &nbsp;|&nbsp; Portfolio UI reference</span><span><b>Dossier, mobile 390</b> &nbsp;|&nbsp; PF-04-DOSSIER &nbsp;|&nbsp; 1 of 3</span></div></div>
+
+  <div class="sheetwrap"><div class="scroll"><svg id="sh2" viewBox="0 0 1700 1060" role="img" aria-label="Sheet 2, desktop 1280: plan views of Home, Work, Case study and About, grid, details, type scale and performance budget"></svg></div>
+  <div class="foot"><span>2026-12-21 &nbsp;|&nbsp; Portfolio UI reference</span><span><b>Dossier, desktop 1280</b> &nbsp;|&nbsp; PF-04-DOSSIER &nbsp;|&nbsp; 2 of 3</span></div></div>
+
+  <div class="sheetwrap"><div class="scroll"><svg id="sh3" viewBox="0 0 1700 1060" role="img" aria-label="Sheet 3, colour: Home in the real dark colours, colour roles with computed contrast, swatches"></svg></div>
+  <div class="foot"><span>2026-12-21 &nbsp;|&nbsp; Portfolio UI reference</span><span><b>Dossier, colour</b> &nbsp;|&nbsp; PF-04-DOSSIER &nbsp;|&nbsp; 3 of 3</span></div></div>
+</div>
+
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg';let sv,A,HAT,uid=0,COL=false;
+function mk(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)if(a[k]!=null)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
+function tx(x,y,s,c,a,p){const t=mk('text',Object.assign({x:x,y:y,class:c||'dt'},a||{}),p);t.textContent=s;return t}
+function rr(x,y,w,h,r,c,st){const e=mk('rect',{x:x,y:y,width:w,height:h,rx:r,class:c});if(st)e.setAttribute('style',st);return e}
+function ln(x1,y1,x2,y2,c,st){const e=mk('line',{x1:x1,y1:y1,x2:x2,y2:y2,class:c||'thin'});if(st)e.setAttribute('style',st);return e}
+function begin(id){sv=document.getElementById(id);sv.innerHTML='';const n=uid++;const d=mk('defs',{});const m=mk('marker',{id:'ar'+n,viewBox:'0 0 10 10',refX:10,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse',markerUnits:'userSpaceOnUse'},d);mk('path',{d:'M0,1.7 L10,5 L0,8.3 z',class:'arrow'},m);
+ const pt=mk('pattern',{id:'hat'+n,width:5,height:5,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},d);mk('line',{x1:0,y1:0,x2:0,y2:5,class:'hl'},pt);A='url(#ar'+n+')';HAT='url(#hat'+n+')';rr(20,20,1660,1020,16,'border')}
+
+/* ---- kit ---- */
+function dimH(x1,x2,y,e1,e2,l,o){o=o||{};[[x1,e1],[x2,e2]].forEach(([x,e])=>{if(e==null)return;const s=Math.sign(y-e)||1;mk('line',{x1:x,y1:e+s*3,x2:x,y2:y+s*5,class:'ext'})});
+ if(x2-x1>=28)mk('line',{x1:x1,y1:y,x2:x2,y2:y,class:'dl','marker-start':A,'marker-end':A});else{mk('line',{x1:x1-13,y1:y,x2:x1,y2:y,class:'dl','marker-end':A});mk('line',{x1:x2+13,y1:y,x2:x2,y2:y,class:'dl','marker-end':A});mk('line',{x1:x1,y1:y,x2:x2,y2:y,class:'dl'})}
+ tx((x1+x2)/2+(o.dx||0),(o.below?y+13:y-4)+(o.dy||0),l,o.c||'dt',{'text-anchor':'middle'})}
+function dimV(y1,y2,x,e1,e2,l,o){o=o||{};[[y1,e1],[y2,e2]].forEach(([y,e])=>{if(e==null)return;const s=Math.sign(x-e)||1;mk('line',{x1:e+s*3,y1:y,x2:x+s*5,y2:y,class:'ext'})});
+ if(y2-y1>=28)mk('line',{x1:x,y1:y1,x2:x,y2:y2,class:'dl','marker-start':A,'marker-end':A});else{mk('line',{x1:x,y1:y1-13,x2:x,y2:y1,class:'dl','marker-end':A});mk('line',{x1:x,y1:y2+13,x2:x,y2:y2,class:'dl','marker-end':A});mk('line',{x1:x,y1:y1,x2:x,y2:y2,class:'dl'})}
+ const c=(y1+y2)/2+(o.dy||0);if(o.side){const r=o.side==='r';tx(r?x+6:x-6,c+4,l,o.c||'dt',{'text-anchor':r?'start':'end'})}else tx(x-5,c,l,o.c||'dt',{'text-anchor':'middle',transform:'rotate(-90 '+(x-5)+' '+c+')'})}
+function callout(px,py,ex,ey,l,dir,c,lc){const s=dir||(ex>=px?1:-1);mk('circle',{cx:px,cy:py,r:1.8,class:'dot'});mk('polyline',{points:px+','+py+' '+ex+','+ey+' '+(ex+s*10)+','+ey,class:lc||'lead'});tx(ex+s*14,ey+4,l,c||'dt',{'text-anchor':s>0?'start':'end'})}
+function rad(cx,cy,r,c,l,L){const sx=c.includes('l')?-1:1,sy=c.includes('t')?-1:1;const ox=cx-sx*r,oy=cy-sy*r;const px=ox+sx*r*Math.SQRT1_2,py=oy+sy*r*Math.SQRT1_2;callout(px,py,px+sx*L,py+sy*L,l,sx)}
+function nb(x,y,n){mk('rect',{x:x-6,y:y-6,width:12,height:12,class:'nb'});tx(x,y+3.5,String(n),'nbt',{'text-anchor':'middle'})}
+function title(x,y,t,s){tx(x,y,t,'vt',{'text-anchor':'middle'});if(s)tx(x,y+14,s,'dts',{'text-anchor':'middle'})}
+function detailRef(cx,cy,r,lbl,lx,ly){mk('circle',{cx:cx,cy:cy,r:r,class:'ph'});const a=Math.atan2(ly-cy,lx-cx);mk('line',{x1:cx+r*Math.cos(a),y1:cy+r*Math.sin(a),x2:lx,y2:ly,class:'lead'});tx(lx+(lx<cx?-4:4),ly+4,lbl,'dts',{'text-anchor':lx<cx?'end':'start'})}
+/* 4+ column table; mono values; returns next y */
+function table(x,y,ttl,rows,ws,mono){ws=ws||[36,84,116,34];mono=mono==null?[0,2]:mono;const rh=17;tx(x,y-8,ttl,'vt');
+ rows.forEach((r,i)=>{let cx2=x;r.forEach((c,j)=>{rr(cx2,y+i*rh,ws[j],rh,0,'thin');tx(cx2+(j&&j<r.length-1?ws[j]/2:6),y+i*rh+12,c,i?(mono.includes(j)?'tm':'tc'):'th',{'text-anchor':j&&j<r.length-1?'middle':'start'});cx2+=ws[j]})});return y+rows.length*rh+36}
+function notes(list,NX,NY,pitch){tx(NX,NY,'NOTES:','nth');tx(NX+62,NY,'(UNLESS OTHERWISE SPECIFIED)','nt');let y=NY+24;
+ list.forEach(([n,lines])=>{if(n)nb(NX+6,y-4,n);lines.forEach((t,i)=>{tx(NX+(n?22:0),y,t,'nt');y+=pitch});y+=3})}
+
+/* ---- colour tokens and contrast (computed) ---- */
+const T={bg:'#191B1F',surface:'#22252A',line:'#383C42',text:'#E9E4DC',muted:'#A9AAAD',coral:'#F08A6C',clay:'#CF9C80',sand:'#E4C28F',sage:'#8FC9A8'};
+function lum(h){h=h.replace('#','');const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function cr(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+const f2=v=>v.toFixed(2);
+
+/* ---- role-aware box: mono classes on sheets 1-2, real colours on sheet 3 ---- */
+const ROLE={
+ page:['obj','fill:'+T.bg+';stroke:#4a4f57;stroke-width:1.2',T.muted],
+ head:['hug','fill:'+T.bg+';stroke:'+T.line+';stroke-width:1',T.muted],
+ slot:['slot','fill:none;stroke:'+T.muted+';stroke-width:.7;stroke-dasharray:3 3',T.muted],
+ well:['well','fill:'+T.surface+';stroke:'+T.line+';stroke-width:1',T.muted],
+ hug:['hug','fill:'+T.surface+';stroke:'+T.line+';stroke-width:1',T.muted],
+ band:['well','fill:'+T.surface+';stroke:'+T.clay+';stroke-width:1',T.muted],
+ cta:['hug thick','fill:'+T.coral+';stroke:'+T.coral+';stroke-width:1',T.bg],
+ mark:['hug','fill:'+T.coral+';stroke:'+T.coral,T.bg],
+ on:['hug thick','fill:'+T.sand+';stroke:'+T.sand,T.bg],
+ done:['well thick','fill:'+T.surface+';stroke:'+T.clay+';stroke-width:1',T.text],
+ navc:['well thick','fill:none;stroke:'+T.coral+';stroke-width:1.2',T.coral],
+ nav:['well','fill:none;stroke:none',T.text]
+};
+function box(x,y,w,h,role,label,o){o=o||{};const r=ROLE[role];const e=rr(x,y,w,h,o.rx==null?2:o.rx,COL?null:r[0]);if(COL)e.setAttribute('style',r[1]);
+ if(label&&h>=9&&label.length*5.4<=w+8){const t=tx(o.al==='l'?x+4:x+w/2,y+h/2+3,label,COL?'slc':'sl',{'text-anchor':o.al==='l'?'start':'middle'});if(COL)t.setAttribute('style','fill:'+(o.tc||r[2]))}return e}
+function xbox(x,y,w,h,role){box(x,y,w,h,role||'hug');if(!COL){ln(x,y,x+w,y+h,'thin');ln(x+w,y,x,y+h,'thin')}else{const t=tx(x+w/2,y+h/2+3,'CM','slc',{'text-anchor':'middle'});t.setAttribute('style','fill:'+T.bg+';font-weight:700')}}
+function brk(x,y,w){/* break mark across a width */mk('polyline',{points:x+','+y+' '+(x+w*.3)+','+y+' '+(x+w*.4)+','+(y-4)+' '+(x+w*.6)+','+(y+4)+' '+(x+w*.7)+','+y+' '+(x+w)+','+y,class:'brk'})}
+
+/* ===================== MOBILE VIEWS (width 200 = 390 × 0.513) ===================== */
+function head(x,y,full){const ix=x+8,iw=184;if(full){box(x,y,200,98,'head');xbox(ix,y+8,24,24,'mark');box(ix+30,y+8,154,24,'slot','NAME SLOT · FLEX');box(ix,y+38,iw,24,'slot','ROLE SLOT · HUG · 2 LINES');for(let i=0;i<4;i++)box(ix+i*42,y+68,38,22,i===0?'navc':'nav','LINK',{});if(!COL)for(let i=1;i<4;i++)rr(ix+i*42,y+68,38,22,2,'well');return 98}
+ box(x,y,200,54,'head','HEAD · SAME AS VIEW A · H8');return 54}
+function pageA(x,y,dims){const ix=x+8,iw=184,g=5;let cy=y;const R={};
+ R.head=[cy,head(x,cy,true)];cy+=98+g;
+ R.hero=cy;box(ix,cy,iw,34,'slot','TITLE SLOT · HUG · 3 LINES');box(ix,cy+38,iw,20,'slot','LEDE SLOT · HUG');cy+=58+g;
+ R.facts=cy;R.cell=[];for(let i=0;i<5;i++){const yy=cy+i*25;R.cell.push(yy);box(ix,yy,iw,20,'well','LABEL SLOT · VALUE SLOT',{rx:4})}cy+=120+g;
+ box(ix,cy,90,10,'slot','H2 SLOT');cy+=14;R.card=[];
+ for(let i=0;i<3;i++){const yy=cy+i*43;R.card.push(yy);box(ix,yy,iw,38,'well',null,{rx:4});box(ix+5,yy+3,60,13,'slot','NUMBER',{tc:T.sand});box(ix+5,yy+20,106,13,'slot','TEXT SLOT');box(ix+iw-66,yy+8,61,22,'slot','LINK · T1',{tc:T.coral})}
+ cy+=124+g;
+ box(ix,cy,90,10,'slot','H2 SLOT');cy+=14;box(ix,cy,iw,40,'slot','GROUP LABEL + TEXT SLOT ×3');cy+=40+g;
+ box(ix,cy,90,10,'slot','H2 SLOT');cy+=14;R.tl=cy;ln(ix+2,cy,ix+2,cy+44,'thin',COL?'stroke:'+T.clay+';stroke-width:1.5':null);for(let i=0;i<3;i++)box(ix+8,cy+i*16,iw-8,12,'slot','DATE · ROLE SLOT');cy+=48+g;
+ R.band=cy;box(ix,cy,iw,74,'band',null,{rx:4});box(ix+10,cy+8,100,9,'slot','H2 SLOT');box(ix+10,cy+20,iw-20,14,'slot','TEXT SLOT');R.cta=cy+40;box(ix+10,cy+40,154,24.6,'cta','CTA SLOT · H2',{rx:4});cy+=74+g;
+ R.foot=cy;box(ix,cy,iw,14,'slot','FOOT SLOT');cy+=14+8;
+ const h=cy-y;const pg=rr(x,y,200,h,6,COL?null:'outl');if(COL)pg.setAttribute('style','fill:none;stroke:#4a4f57;stroke-width:1.2');R.h=h;R.x=x;R.y=y;R.ix=ix;R.iw=iw;
+ if(dims){const pd=y-12;
+  dimH(x,ix,pd,y,y,'S1',{dy:-12});dimH(ix,ix+iw,pd,y,y,'FILL');dimH(ix+iw,x+200,pd,y,y,'S1',{dy:-12});
+  dimH(x,x+200,y-34,y,y,'VM = 390 (PLAN 200 · 0.51:1 WIDTH)');
+  dimV(y,y+98,x-14,x,x,'H8');dimV(y+98+g,y+h,x-14,x,x,'H9',{dy:150});dimV(y,y+h,x-44,x,x,'H10 = H8 + H9 (REF)');
+  const rx=x+214;dimV(y+68,y+90,rx,x+200,x+200,'T1',{side:'r'});
+  dimV(R.cell[1],R.cell[1]+20,rx,x+200,x+200,'H1',{side:'r'});dimV(R.cell[1]+20,R.cell[2],rx,x+200,x+200,'S3',{side:'r'});dimV(R.cell[2],R.cell[2]+20,rx,x+200,x+200,'H1',{side:'r'});
+  dimV(R.card[0]+8,R.card[0]+30,rx,x+200,x+200,'T1',{side:'r'});
+  dimV(R.card[0]+38,R.card[1],rx,x+200,x+200,'S3',{side:'r',dy:0});
+  dimV(R.cta,R.cta+24.6,rx,x+200,x+200,'H2',{side:'r'});
+  dimH(ix,ix+5,R.card[0]+44,null,null,'S5',{below:true});
+  rad(ix+iw,R.cell[0],4,'tr','R1',26);
+  nb(x-26,R.head[0]+78,4);nb(x-26,R.facts+60,5);nb(x-26,R.band+36,9);nb(x-26,R.card[1]+19,2);
+ }
+ return R}
+
+function pageD(x,y,dims){const ix=x+8,iw=184,g=6;let cy=y;const R={};
+ box(x,cy,200,54,'head','HEAD · SAME AS VIEW A · H8');cy+=54+g;
+ box(ix,cy,iw,18,'slot','TITLE SLOT · HUG');cy+=18+g;box(ix,cy,iw,30,'slot','INTRO SLOT · HUG');cy+=30+g;R.card=[];
+ for(let i=0;i<4;i++){const h=i===0?108:88;R.card.push([cy,h]);box(ix,cy,iw,h,'well',null,{rx:4});
+  box(ix+6,cy+6,130,10,'slot','TITLE SLOT · FLEX');box(ix+6,cy+22,100,14,'hug','STAGE CHIP · H12',{tc:T.sand});box(ix+6,cy+42,iw-12,20,'slot','DESCRIPTION SLOT');
+  if(i===0){box(ix+6,cy+70,45,24.6,'cta','TRY IT',{rx:4});R.try=cy+70}else box(ix+6,cy+68,110,12,'slot','NOTE SLOT · NO DEMO');
+  cy+=h+(i<3?8:0)}
+ cy+=g;box(ix,cy,iw,14,'slot','FOOT SLOT');cy+=14+8;
+ const pg=rr(x,y,200,cy-y,6,COL?null:'outl');R.h=cy-y;
+ if(dims){dimH(x,x+200,y-34,y,y,'VM = 390');dimH(x,ix,y-12,y,y,'S1',{dy:-12});dimH(ix+iw,x+200,y-12,y,y,'S1',{dy:-12});dimH(ix,ix+iw,y-12,y,y,'FILL');
+  dimV(y,y+54,x-14,x,x,'H8');
+  const rx=x+214;dimV(R.try,R.try+24.6,rx,x+200,x+200,'H2',{side:'r'});
+  dimV(R.card[0][0]+R.card[0][1],R.card[1][0],rx,x+200,x+200,'S3',{side:'r'});
+  dimV(R.card[0][0]+22,R.card[0][0]+36,rx,x+200,x+200,'H12',{side:'r',dy:-12});
+  dimH(ix,ix+6,R.card[0][0]+104,null,null,'S5',{below:true,dx:-2});
+  rad(ix+iw,R.card[2][0]+88,4,'br','R1',26);
+  nb(x-26,R.card[0][0]+22,6);nb(x-26,R.card[1][0]+30,2);
+ }
+ return R}
+
+function pageE(x,y,dims){const ix=x+8,iw=184,g=6;let cy=y;const R={};
+ box(x,cy,200,54,'head','HEAD · SAME AS VIEW A · H8');cy+=54+g;
+ R.crumb=cy;box(ix,cy,90,22,'slot','CRUMB · T1',{tc:T.coral});cy+=22+g;
+ box(ix,cy,iw,28,'slot','TITLE SLOT · HUG · 2 LINES');cy+=28+g;box(ix,cy,iw,24,'slot','INTRO SLOT · HUG');cy+=24+g;
+ R.steps=[];for(let i=0;i<4;i++){const yy=cy+i*22.6;R.steps.push(yy);box(ix,yy,iw,19.6,i===2?'on':(i<2?'done':'hug'),'STEP '+(i+1)+(i===2?' · NOW':''),{rx:4})}cy+=4*19.6+3*3+g;
+ R.stg=cy;box(ix,cy,120,10,'slot','STAGE LINE · WORD');cy+=10+g;
+ R.sim=cy;box(ix,cy,iw,237,'well',null,{rx:4});const px=ix+8,pw=168;let sy=cy;
+ box(px,sy+6,60,11,'slot','LABEL');
+ R.val=sy+20;box(px,sy+20,pw,22,'slot','VALUE SLOT · H7');
+ R.sld=sy+48;box(px,sy+48,pw,22.6,'slot',null);ln(px+6,sy+57,px+pw-6,sy+57,'thin',COL?'stroke:'+T.muted:null);ln(px+6,sy+57,px+pw*.62,sy+57,'thin',COL?'stroke:'+T.coral+';stroke-width:2':'stroke-width:2');mk('circle',{cx:px+pw*.62,cy:sy+57,r:5,class:COL?null:'hug',style:COL?'fill:'+T.coral:null});tx(px+4,sy+67.5,'SLIDER SLOT · H4',COL?'slc':'sl',{'text-anchor':'start'});
+ box(px,sy+76,60,11,'slot','LABEL');
+ R.seg=sy+90;box(px,sy+90,82,24.6,'navc','OPTION A',{rx:4});box(px+86,sy+90,82,24.6,'well','OPTION B',{rx:4});
+ box(px,sy+120,74,11,'slot','LABEL · RULER');
+ R.rul=[sy+134,sy+165];for(let j=0;j<2;j++)for(let i=0;i<2;i++){const lab=['≤ L1','L1-L2','L2-L3','> L3'][j*2+i];box(px+i*86,sy+134+j*31,82,28,(i===0&&j===1)?'navc':'well',lab+' · ACTION',{rx:3})}
+ R.res=sy+199;box(px,sy+199,pw,32,'slot','RESULT SLOT · H13');rr(px,sy+199,2.5,32,0,COL?null:'obj',COL?'fill:'+T.sand:null);
+ cy+=237+g;
+ box(ix,cy,90,10,'slot','H2 SLOT');cy+=14;R.tl=cy;ln(ix+2,cy,ix+2,cy+56,'thin');for(let i=0;i<3;i++)box(ix+8,cy+i*20,iw-8,16,'slot','DATE · ENTRY SLOT');cy+=60+g;
+ box(ix,cy,iw,14,'slot','FOOT SLOT');cy+=14+8;
+ const pg=rr(x,y,200,cy-y,6,COL?null:'outl');R.h=cy-y;R.x=x;R.y=y;R.px=px;R.pw=pw;
+ if(dims){dimH(x,x+200,y-34,y,y,'VM = 390');dimH(x,ix,y-12,y,y,'S1',{dy:-12});dimH(ix+iw,x+200,y-12,y,y,'S1',{dy:-12});dimH(ix,ix+iw,y-12,y,y,'FILL');
+  dimV(y,y+54,x-14,x,x,'H8');dimV(R.crumb,R.crumb+22,x-14,x,x,'T1');
+  const rx=x+214;
+  dimV(R.steps[0],R.steps[0]+19.6,rx,x+200,x+200,'H11',{side:'r'});dimV(R.steps[0]+19.6,R.steps[1],rx,x+200,x+200,'S11',{side:'r',dy:8});
+  dimV(R.val,R.val+22,rx,x+200,x+200,'H7',{side:'r'});dimV(R.sld,R.sld+22.6,rx,x+200,x+200,'H4',{side:'r'});
+  dimV(R.seg,R.seg+24.6,rx,x+200,x+200,'H6',{side:'r'});dimV(R.rul[0],R.rul[0]+28,rx,x+200,x+200,'H5',{side:'r'});dimV(R.res,R.res+32,rx,x+200,x+200,'H13',{side:'r'});
+  dimH(px+82,px+86,R.rul[0]-3,null,null,'S12',{dy:0,dx:6});
+  rad(ix+iw,R.sim,4,'tr','R1',26);
+  nb(x-26,R.steps[2]+10,6);nb(x-26,R.sim+120,7);nb(x-26,R.rul[0]+14,8);
+ }
+ return R}
+
+/* ============================ SHEET 1 ============================ */
+function sheet1(){COL=false;begin('sh1');
+ notes([
+  [1,['PLAN VIEWS AT 0.51:1 WIDTH; HEIGHTS SCHEMATIC; NO COPY DRAWN.']],
+  [2,['SLOTS ARE PLACEHOLDERS. DASHED = SLOT, LIGHT GRAY = HUG.']],
+  [3,['BELOW BP2 = 900 THE SIDE BAR BECOMES THE HEAD. NAV: 4 LINKS.']],
+  [4,['EVERY LINK, FILTER, SLIDER, TOGGLE IS AT LEAST T1 = 44 HIGH.']],
+  [5,['FACT STRIP: 5 CELLS IN ONE COLUMN, EACH H1 = 72 MIN.']],
+  [6,['STAGE: 4 STEPS, WORD + MARKER; CURRENT FILLED + (NOW).']],
+  [7,['SIMULATOR NEEDS JS; WITHOUT JS A TEXT RULES LIST SHOWS.']],
+  [8,['RULER: 2 × 2 CELLS HERE, 4 × 1 FROM BP1 = 720.']],
+  [9,['CTA BAND CLOSES HOME; BUTTON H2 = 48, HUG WIDE.']],
+  [0,['P = PROPOSED (MEASURED). REF = DERIVED. [TBD] = COLE.']]
+ ],50,58,14);
+ // phone A
+ const Ax=150,Ay=345;title(Ax+100,Ay-72,'A · HOME','SCALE 0.51:1 WIDTH · 390');
+ pageA(Ax,Ay+0,true);
+ // phone D
+ const Dx=640,Dy=130;title(Dx+100,Dy-70,'D · LAB INDEX','SCALE 0.51:1 WIDTH · 390');pageD(Dx,Dy,true);
+ // phone E
+ const Ex=960,Ey=130;title(Ex+100,Ey-70,'E · LAB PAGE + SIMULATOR','SCALE 0.51:1 WIDTH · 390');const RE=pageE(Ex,Ey,true);
+ // E1 ruler detail
+ const bx=Ex-10,by=RE.h+Ey+60;
+ title(bx+160,by-18,'DETAIL E1 · THRESHOLD RULER','VALUE AXIS 0-100 · NOT TO SCALE');
+ const sx=bx,sw=320,pos={0:0,5:60,10:120,20:200,100:320},u=v=>sx+pos[v];
+ rr(sx,by,sw,24,0,'well');
+ [[0,5,'SUSPEND'],[5,10,'SAVE'],[10,20,'WARN'],[20,100,'NO ACTION']].forEach(([a,b,l],i)=>{if(i)ln(u(a),by,u(a),by+24,'thin');tx((u(a)+u(b))/2,by+15,l,'sl',{'text-anchor':'middle'})});
+ [[0,'0'],[5,'L1'],[10,'L2'],[20,'L3'],[100,'L0']].forEach(([v,l])=>{ln(u(v),by+24,u(v),by+30,'thin');tx(u(v),by+41,l,'dt',{'text-anchor':'middle'})});
+ tx(sx,by+60,'L1-L3 ARE LOGIC LIMITS, NOT LAYOUT VALUES.','dts');
+ tx(sx,by+74,'CHARGING: NO ACTION, NO CURRENT CELL.','dts');
+ // tables
+ const TX=1290;let ty=82;
+ ty=table(TX,ty,'SPACING',[['Code','Variable','Value','P'],['S1','pad-m','16','P'],['S2','pad-d','32','P'],['S3','gap','16','P'],['S4','card-py','14','P'],['S5','card-px','16','P'],['S6','cell-py','10','P'],['S7','cell-px','14','P'],['S8','band-pad','20','P'],['S9','main-bottom','48','P'],['S10','stack-s','8','P'],['S11','step-gap','6','P'],['S12','ruler-gap','4','P'],['S13','step-py','6','P'],['S14','step-px','10','P'],['S15','row-py','12','P']]);
+ ty=table(TX,ty,'SIZE',[['Code','Variable','Value','P'],['T1','touch-min','44','P'],['H1','cell-h','72 MIN','P'],['H2','btn-h','48','P'],['H3','brand-row','50 REF','P'],['H4','slider-h','T1 = 44','P'],['H5','ruler-cell','55 REF','P'],['H6','toggle-h','H2 = 48','P'],['H7','readout-h','56.3 REF','P'],['H8','head-m','191.7 REF','P'],['H9','main-m (A)','2598.4 REF','P'],['H10','doc-m (A)','H8+H9=2790.1','P'],['H11','step-h','38.3 REF','P'],['H12','chip-h','26.3 REF','P'],['H13','result-h','99.2 REF','P'],['Z1','mark','48','P'],['VM','viewport','390','P']]);
+ ty=table(TX,ty,'RADIUS · BORDER · FOCUS',[['Code','Variable','Value','P'],['R1','r-card','8','P'],['R2','r-chip','4','P'],['R3','r-ruler','6','P'],['B','border','1','P'],['B2','border-on','2','P'],['F1','focus-w','2','P'],['F2','focus-off','2','P']]);
+ // viewport table under D
+ table(Dx,740,'BREAKPOINTS',[['Code','Variable','Value','P'],['VM','viewport-m','390','P'],['BP1','bp-two-col','720','P'],['BP2','bp-side','900','P'],['BP3','bp-three-col','1100','P'],['V1','safe-margin','[TBD]','']],[36,84,116,34]);
+ // thresholds under E
+ table(Ex-10,by+110,'THRESHOLDS (LOGIC)',[['Code','Variable','Value','P'],['L0','range','0-100','P'],['L1','suspend-max','5','P'],['L2','save-max','10','P'],['L3','warn-max','20','P']],[36,84,116,34]);
+}
+
+/* ===================== DESKTOP VIEWS ===================== */
+function sideCol(ox,oy,k,full){const X=v=>ox+v*k,Y=v=>oy+v*k;
+ box(X(112),Y(0),300*k,900*k,'head',null,{rx:0});
+ xbox(X(112),Y(33),48*k,48*k,'mark');box(X(172),Y(33),215*k,48*k,'slot',full?'NAME SLOT':null);
+ box(X(112),Y(90),275*k,48.6*k,'slot',full?'ROLE SLOT · HUG':null);
+ for(let i=0;i<4;i++)box(X(112),Y(147+i*48),275*k,44*k,i===0?'navc':'nav',full?'LINK':null);
+ box(X(112),Y(359),275*k,176*k,'slot',full?'LINKS SLOT ×4':null)}
+function deskA(ox,oy,k,dims,full){const X=v=>ox+v*k,Y=v=>oy+v*k;
+ const pg=rr(ox,oy,1280*k,1785.5*k,3,COL?null:'obj');if(COL)pg.setAttribute('style',ROLE.page[1]);
+ sideCol(ox,oy,k,full);
+ const S=(x,y,w,h,l,r,o)=>box(X(x),Y(y),w*k,h*k,r||'slot',full?l:null,o);
+ S(476,32,692,80,'TITLE SLOT · HUG');S(476,128,661,54.4,'LEDE SLOT · HUG');
+ [[476,199,217,125],[709,199,226,125],[951,199,217,125],[476,340,217,131],[709,340,226,131]].forEach(c=>S(c[0],c[1],c[2],c[3],'FACT CELL','well',{rx:8*k}));
+ S(476,515,160,30,'H2');[[476],[712],[948]].forEach(c=>{S(c[0],557,220,255,'PROOF CARD','well',{rx:8*k});if(full){box(X(c[0]+17),Y(572),100*k,36*k,'slot',null,{tc:T.sand})}});
+ S(476,855,160,30,'H2');S(476,902,692,214,'SKILLS SLOT · 3 GROUPS');S(476,1159,160,30,'H2');
+ S(476,1201,661,196.5,'TIMELINE SLOT · 3 ROWS');
+ S(476,1430,692,203.4,'CTA BAND','band',{rx:8*k});S(497,1564,300,48,'CTA','cta',{rx:8*k});S(476,1681,591,41,'FOOT SLOT');
+ if(dims){const yt=oy-12;
+  const seg=[[0,80,'M'],[80,112,'S2'],[112,412,'WS'],[412,476,'G'],[476,1168,'WM (REF)'],[1168,1200,'S2'],[1200,1280,'M']];
+  seg.forEach(([a,b,l],i)=>dimH(X(a),X(b),yt,oy,oy,l,{dy:(l==='S2'||l==='G')?-11:0,dx:0}));
+  dimH(ox,ox+1280*k,oy-36,oy,oy,'VD = 1280');
+  dimV(oy,Y(32),ox-12,ox,ox,'S2');dimV(Y(32),Y(1737.5),ox-12,ox,ox,'H14 − S2 − S9');dimV(Y(1737.5),Y(1785.5),ox-12,ox,ox,'S9');
+  dimV(oy,Y(1785.5),ox-40,ox,ox,'H14 · MAIN (REF)');
+  const rx=ox+1280*k+14;dimV(oy,Y(900),rx,ox+1280*k,ox+1280*k,'H15 · 100VH',{side:'r'});
+    dimV(Y(1564),Y(1612),rx,ox+1280*k,ox+1280*k,'H2',{side:'r'});
+  nb(X(412)+6,Y(780),3);nb(X(1168)+10,Y(260),5);nb(X(1168)+10,Y(1520),9);
+  rad(X(1168),Y(199),8*k,'tr','R1',22);
+ }}
+function deskB(ox,oy,k){const X=v=>ox+v*k,Y=v=>oy+v*k;const H=1785.5*k;
+ rr(ox,oy,1280*k,H,3,'obj');sideCol(ox,oy,k,false);
+ box(X(476),Y(32),400*k,40*k,'slot','TITLE');
+ let fx=476;[67.6,168,138,178].forEach((w,i)=>{box(X(fx),Y(132),w*k,44*k,i===0?'navc':'well',null,{rx:8*k});fx+=w+8});
+ tx(X(476),Y(205),'FILTERS · T1','sl');
+ for(let i=0;i<5;i++)box(X(476),Y(244+i*155),692*k,143.8*k,'slot','ROW SLOT');
+ brk(X(476),Y(1030),692*k);brk(X(476),Y(1040),692*k);
+ box(X(476),Y(1052),692*k,120*k,'slot','25 ROWS TOTAL');
+ const rx=ox+1280*k+14;dimV(Y(132),Y(176),rx,ox+1280*k,ox+1280*k,'T1',{side:'r'});dimV(Y(244),Y(387.8),rx,ox+1280*k,ox+1280*k,'H16',{side:'r'});
+ nb(X(476)-10,Y(154),4)}
+function deskC(ox,oy,k){const X=v=>ox+v*k,Y=v=>oy+v*k;const H=1130.6*k;
+ rr(ox,oy,1280*k,H,3,'obj');sideCol(ox,oy,k,false);
+ box(X(476),Y(32),150*k,44*k,'slot','CRUMB',{tc:T.coral});box(X(476),Y(84),300*k,40*k,'slot','TITLE');
+ box(X(476),Y(141),92*k,26*k,'hug',null,{rx:4*k});
+ [[476],[712],[948]].forEach(c=>box(X(c[0]),Y(212),220*k,72*k,'well',null,{rx:8*k}));
+ [['WHY',327,70],['WHAT I DID',440,290],['EVIDENCE',760,95],['WHERE IT STANDS',885,95]].forEach(([l,y,h])=>box(X(476),Y(y),692*k,(h+40)*k,'slot','H2 · '+l));
+ box(X(476),Y(913),176.5*k,48*k,'cta',null,{rx:8*k});
+ const rx=ox+1280*k+14;dimV(Y(32),Y(76),rx,ox+1280*k,ox+1280*k,'T1',{side:'r'});dimV(Y(212),Y(284),rx,ox+1280*k,ox+1280*k,'H1',{side:'r'});dimV(Y(913),Y(961),rx,ox+1280*k,ox+1280*k,'H2',{side:'r'});
+ }
+function deskF(ox,oy,k){const X=v=>ox+v*k,Y=v=>oy+v*k;const H=1114.4*k;
+ rr(ox,oy,1280*k,H,3,'obj');sideCol(ox,oy,k,false);
+ box(X(476),Y(32),300*k,40*k,'slot','TITLE');box(X(476),Y(84),661*k,170*k,'slot','ABOUT TEXT SLOT');
+ box(X(476),Y(284),661*k,240*k,'slot','H2 · EXPERIENCE + TIMELINE');
+ box(X(476),Y(541),661*k,150*k,'slot','H2 · EDUCATION');
+ [[476,747],[830,747],[476,858],[830,858]].forEach(c=>box(X(c[0]),Y(c[1]),338*k,95.3*k,'well','LINK',{rx:8*k}));
+ box(X(476),Y(700),200*k,30*k,'slot','H2 · CONTACT');
+ }
+
+/* ============================ SHEET 2 ============================ */
+function sheet2(){COL=false;begin('sh2');
+ notes([[1,['A AT 0.27:1; B, C, F AT 0.16:1. B IS CUT BY BREAK MARKS (25 ROWS).']],[2,['FROM BP2 = 900 THE SIDE BAR IS STICKY: TOP 0, MIN HEIGHT H15 = 100VH.']]],50,58,16);
+ const kA=.27,Ax=110,Ay=215;title(Ax+kA*640,Ay-86,'A · HOME','SCALE 0.27:1');deskA(Ax,Ay,kA,true,true);
+ const k2=.16;const Bx=585,By=215;title(Bx+k2*640,By-86,'B · WORK','SCALE 0.16:1 · CUT');deskB(Bx,By,k2);
+ const Cx=870,Cy=215;title(Cx+k2*640,Cy-86,'C · CASE STUDY','SCALE 0.16:1');deskC(Cx,Cy,k2);
+ const Fx=1155,Fy=215;title(Fx+k2*640,Fy-86,'F · ABOUT + CONTACT','SCALE 0.16:1');deskF(Fx,Fy,k2);
+ // fact strip detail under B/C (0.5:1)
+ const dx=600,dy=610;title(dx+180,dy-50,'DETAIL G · FACT STRIP, 3 COLUMNS','SCALE 0.50:1 · CELLS 216.9 / 226.2 / 216.9');
+ const cw=[216.9,226.2,216.9],kk=.5;let cx=dx;
+ cw.forEach((w,i)=>{box(cx,dy,w*kk,72*kk,'well','FACT CELL · H1',{rx:4});cx+=(w+16)*kk});
+ dimH(dx+cw[0]*kk,dx+(cw[0]+16)*kk,dy-8,dy,dy,'S3',{dy:-6});
+ dimV(dy,dy+36,dx-12,dx,dx,'H1');
+ tx(dx,dy+62,'S6 = CELL PAD-Y, S7 = CELL PAD-X. 5 CELLS FLOW 3 + 2; COLUMN WIDTHS','dts');tx(dx,dy+75,'GROW TO CONTENT, SO THEY SUM TO WM = 692 REF, NOT 3 EQUAL THIRDS.','dts');
+ // details
+ const yy=745;
+ title(60+346,yy-2,'DETAIL A · STAGE INDICATOR, DESKTOP STRIP','SCALE 1:1 · 4 STEPS + MARKER · NOTE 6 ON SHEET 1');
+ const sx=60,sy=yy+66,sw=168.5,sh=62.6,sg=6;
+ ['done','done','on','hug'].forEach((r,i)=>{const x=sx+i*(sw+sg);box(x,sy,sw,sh,r,['1 · IDEA','2 · BUILDING','3 · DEMO READY (NOW)','4 · SHIPPED'][i],{rx:8});
+  tx(x+sw/2,sy+sh+14,['DONE','DONE','CURRENT','TO DO'][i],'dts',{'text-anchor':'middle'})});
+ dimH(sx,sx+sw,sy-8,sy,sy,'W11');dimH(sx+sw,sx+sw+sg,sy-8,sy,sy,'S11',{dy:-9});dimH(sx,sx+4*sw+3*sg,sy-30,sy,sy,'WM = 4·W11 + 3·S11 = 692');
+ dimV(sy,sy+sh,sx-12,sx,sx,'H11d');
+ // A2 one cell 1.5:1
+ const cx0=830,cy0=yy+36,z=1.5;title(cx0+84,yy-2,'DETAIL A2 · ONE STEP','SCALE 1.5:1');
+ rr(cx0,cy0+16,sw*z,sh*z,12,'hug thick');box(cx0+10*z,cy0+16+6*z,(sw-20)*z,(sh-12)*z,'slot','NUMBER + WORD SLOT');
+ dimH(cx0,cx0+10*z,cy0+16+sh*z+8,null,null,'S14',{below:true,dy:-1});dimV(cy0+16,cy0+16+6*z,cx0-10,cx0,cx0,'S13');
+ dimV(cy0+16,cy0+16+sh*z,cx0+sw*z+12,cx0+sw*z,cx0+sw*z,'H11d',{side:'r'});rad(cx0+sw*z,cy0+16,8*z,'tr','R1',22);
+ // status marker 2:1
+ const mx=60,my=yy+172;title(mx+92,my-12,'DETAIL B · STATUS MARKER','SCALE 2:1');
+ rr(mx,my+4,183,53,8,'well');box(mx+16,my+12,151,37,'slot','WORD SLOT');
+ dimV(my+4,my+57,mx+183+12,mx+183,mx+183,'H12',{side:'r'});dimH(mx,mx+16,my+70,null,null,'S14',{below:true,dy:-3,dx:-2});rad(mx+183,my+4,8,'tr','R2',22);
+ tx(mx,my+98,'WORD + BORDER; COLOUR IS NEVER ALONE.','dts');
+ // CTA 1.5:1
+ const bx=330,by=yy+172;title(bx+66,by-12,'DETAIL C · PRIMARY CTA','SCALE 1.5:1');
+ box(bx,by+4,131,72,'cta','CTA SLOT',{rx:12});
+ dimV(by+4,by+76,bx-12,bx,bx,'H2');dimV(by+8,by+72,bx+131+12,bx+131,bx+131,'T1 ≤ H2',{side:'r'});
+ tx(bx,by+98,'HIT AREA = DRAWN BOX.','dts');
+ // link hit 1.5:1
+ const lx=600,ly=yy+172;title(lx+60,ly-12,'DETAIL C2 · TEXT LINK','SCALE 1.5:1');
+ rr(lx,ly+4,120,66,0,'slot');box(lx+8,ly+17,104,41,'hug','TEXT LINE',{rx:2});
+ dimV(ly+4,ly+70,lx-12,lx,lx,'T1');dimV(ly+17,ly+58,lx+120+12,lx+120,lx+120,'LINE',{side:'r'});
+ tx(lx,ly+98,'HIT AREA T1 > TEXT LINE 27.2.','dts');
+ // focus ring 1.5:1
+ const fx=1000,fy=yy+182;title(fx+80,fy-22,'DETAIL D · FOCUS RING','SCALE 1.5:1 · CTA');
+ rr(fx+12,fy,131,72,12,'hug thick');rr(fx+12-6,fy-6,131+12,72+12,18,'slot');
+ dimH(fx+6,fx+12,fy+86,null,null,'F2',{below:true,dy:2,dx:-2});
+ tx(fx+160,fy+34,'F1 = 2 RING, F2 = 2 OFFSET:','dts');tx(fx+160,fy+47,'EVERY LINK, BUTTON, INPUT.','dts');
+ // tables
+ const TX=1390;let ty=82;
+ ty=table(TX,ty,'GRID AND DESKTOP SIZE',[['Code','Variable','Value','P'],['VD','viewport-d','1280','P'],['WX','max','1120','P'],['WS','side','300','P'],['G','gutter','2·S2 = 64','P'],['WM','main','692 REF','P'],['M','margin-out','(VD−WX)÷2 = 80','P'],['H14','main-d (A)','1785.5 REF','P'],['H15','side-min','100VH','P'],['H16','list-row-d','143.8 REF','P'],['W11','step-w-d','168.5 REF','P'],['H11d','step-h-d','62.6 REF','P']],[36,84,116,34]);
+ tx(TX,ty-17,'WM = WX − 2·S2 − WS − G = 1120 − 64 − 300 − 64 = 692','dts');
+ ty=table(TX,ty+6,'TYPE SCALE',[['Role','Size','Line-h','Measure','P'],['Body','17','27.2','≤ 68ch','P'],['H1','32','40','FILL','P'],['H2','24','30','FILL','P'],['H3','19.2','24','FILL','P'],['Number','30.4','36.5','HUG','P'],['Label','15.2','21.3-24.3','HUG','P'],['Readout','35.2','56.3','FILL','P'],['Brand','17.6','22.9','HUG','P']],[64,44,58,66,34],[1,2]);
+ table(TX,ty,'PERFORMANCE BUDGET',[['Item','Limit','Measured','P'],['Page','≤ 70 KB','26.0 KB','P'],['JS','≤ 6 KB','2.0 KB','P'],['CSS','[TBD]','7.9 KB','P'],['External req.','0','0','P'],['Images','0','0','P']],[96,56,84,34],[1,2]);
+}
+
+/* ============================ SHEET 3 ============================ */
+function sheet3(){COL=false;begin('sh3');
+ notes([[1,['COLOUR SHEET: SCREEN A (SHEETS 1-2) FILLED WITH THE REAL TOKENS.']],[2,['RATIOS ARE COMPUTED IN THIS FILE (WCAG). TARGETS: BODY 7:1, MUTED 4.5:1.']],[3,['COLOUR IS NEVER THE ONLY SIGNAL: STATUS = WORD + MARKER. NO NEON.']]],50,58,16);
+ const mx=150,my=205;
+ rr(mx-30,my-30,260,700,12,null,'fill:#101214');
+ title(mx+100,my-62,'A · HOME · COLOUR','SCALE 0.51:1 WIDTH');
+ COL=true;pageA(mx,my,false);COL=false;
+ const lc=(px,py,ex,ey,l,d)=>callout(px,py,ex,ey,l,d,'dt','lead3');
+ const dx=520,dy=205;
+ rr(dx-24,dy-30,432,570,12,null,'fill:#101214');
+ title(dx+192,dy-62,'A · HOME DESKTOP · COLOUR','SCALE 0.30:1');
+ COL=true;deskA(dx,dy,.3,false,true);COL=false;
+ const rx=dx+384+40;
+ lc(dx+372,dy+8,rx,dy+6,'--bg',1);
+ lc(dx+350,dy+80,rx,dy+60,'--surface',1);
+ lc(dx+304,dy+177,rx,dy+150,'--sand',1);
+ lc(dx+350,dy+227,rx,dy+235,'--line',1);
+ lc(dx+350,dy+459,rx,dy+430,'--clay',1);
+ lc(dx+209,dy+476,rx,dy+480,'--coral',1);
+ const TX=1020;let ty=82;
+ const names=[['bg','--bg','page'],['surface','--surface','cards, cells, panels'],['line','--line','borders, rules (decorative)'],['text','--text','body text and headings'],['muted','--muted','labels, meta, notes'],['coral','--coral','links, primary button, focus, markers'],['clay','--clay','timeline, band border, group names'],['sand','--sand','proof numbers, current step'],['sage','--sage','status chips (live, used daily)']];
+ const rows=[['Token','Hex','Role','vs bg','vs surf']];
+ names.forEach(([k,t,r])=>rows.push([t,T[k],r,f2(cr(T[k],T.bg))+':1',f2(cr(T[k],T.surface))+':1']));
+ ty=table(TX,ty,'COLOUR ROLES · P',rows,[64,60,236,52,52],[1,3,4]);
+ const pr=[['Pair (text on fill)','Ratio','Need','Result']];
+ const pairs=[['--text on --bg',T.text,T.bg,7],['--text on --surface',T.text,T.surface,7],['--muted on --bg',T.muted,T.bg,4.5],['--muted on --surface',T.muted,T.surface,4.5],['--coral link on --bg',T.coral,T.bg,4.5],['--coral link on --surface',T.coral,T.surface,4.5],['--bg on --coral (button)',T.bg,T.coral,4.5],['--bg on --sand (step now)',T.bg,T.sand,4.5],['--sage chip on --bg',T.sage,T.bg,4.5],['--line vs --bg (non-text)',T.line,T.bg,3]];
+ pairs.forEach(([n,a,b,need])=>{const r=cr(a,b);pr.push([n,f2(r)+':1',need+':1',r>=need?'PASS':'FAIL'])});
+ ty=table(TX,ty,'CONTRAST PAIRS IN USE',pr,[200,60,60,84],[1,2]);
+ ['NOTE: --text PASSES 7:1. --muted PASSES 4.5:1, NOT 7:1: LABELS AND META ONLY.','--coral LINKS ON --surface ARE BELOW 7:1: BODY-SIZE LINK RULE [TBD].','--line FAILS 3:1: BORDERS ARE DECORATIVE; WORD AND CORAL PRESSED','STATE CARRY THE MEANING. WHETHER TO LIGHTEN --line IS [TBD].'].forEach((t,i)=>tx(TX,ty-20+i*14,t,'dts'));
+ const sy=660;title(1210,sy-26,'SWATCHES','NINE TOKENS · P');
+ Object.keys(T).forEach((k,i)=>{const x=1020+(i%3)*212,y=sy+Math.floor(i/3)*112;rr(x,y,200,66,8,null,'fill:'+T[k]+';stroke:#888;stroke-width:.8');
+  const c=lum(T[k])>.3?'#191B1F':'#E9E4DC';tx(x+10,y+26,'--'+k,'tcol',{style:'fill:'+c});tx(x+10,y+46,T[k],'tcolm',{style:'fill:'+c});
+  tx(x,y+82,f2(cr(T[k],T.bg))+':1 vs bg · '+f2(cr(T[k],T.surface))+':1 vs surf','dts')});
+}
+sheet1();sheet2();sheet3();
+})();
+</script>
+</body>
+</html>
