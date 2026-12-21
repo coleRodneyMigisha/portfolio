@@ -19,6 +19,10 @@ links:
   - label: "Code"
     url: "https://github.com/coleRodneyMigisha/univenv"
 order: 3.7
+outcome: "saves 2.3 GB across 24 projects on Cole's laptop"
+lab: true
+stage: 4
+demo: "univenv"
 visible: false
 ---
 

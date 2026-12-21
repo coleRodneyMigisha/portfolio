@@ -24,6 +24,8 @@ links:
   - label: "ghostweb"
     url: "https://github.com/coleRodneyMigisha/ghostweb"
 order: 4.7
+lab: true
+stage: 2
 visible: true
 ---
 

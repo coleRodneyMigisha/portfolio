@@ -1,0 +1,84 @@
+{
+  "headline": "ML, data and automation",
+  "location": "Mukono, Uganda",
+  "openTo": "Open to internships and entry-level roles",
+  "description": "Cole Rodney Migisha, third-year Computer Science student (AI and Robotics) in Mukono, Uganda. Machine learning, data and automation, plus Linux and Rust tools. Open to internships and entry-level roles.",
+  "intro": "Third-year Computer Science student (AI and Robotics) at Uganda Christian University, in Mukono, Uganda. I build Linux and Rust tools, and machine learning and data automation.",
+  "experience": [
+    {
+      "role": "IT Intern",
+      "org": "Uganda Civil Aviation Authority",
+      "dates": "Apr to Aug 2026"
+    },
+    {
+      "role": "Public Relations Manager",
+      "org": "Honours College",
+      "dates": "Nov 2025 to Nov 2026"
+    },
+    {
+      "role": "Web Designer and Manager (Intern)",
+      "org": "Makerere University Innovation Pod",
+      "dates": "Feb to Sep 2024"
+    },
+    {
+      "role": "Class Representative",
+      "org": "Computer Science, UCU",
+      "dates": ""
+    }
+  ],
+  "education": [
+    {
+      "degree": "BSc Computer Science",
+      "school": "Uganda Christian University",
+      "track": "AI and Robotics track",
+      "cgpa": "4.73",
+      "cgpaAsOf": "December 2026"
+    }
+  ],
+  "achievements": [
+    "Bronze Honour, International Youth Math Challenge 2025",
+    "National mathematics camp invite, where the country's top 100 students were tested to pick a team of 15",
+    "Africa's Talking hackathon, where my team built NetDoctor"
+  ],
+  "skills": [
+    {
+      "group": "Languages",
+      "items": [
+        "Python",
+        "Rust",
+        "Java",
+        "JavaScript/TypeScript",
+        "C",
+        "SQL"
+      ]
+    },
+    {
+      "group": "ML and data",
+      "items": [
+        "PyTorch",
+        "scikit-learn",
+        "LightGBM",
+        "OpenCV",
+        "pandas",
+        "DuckDB"
+      ]
+    },
+    {
+      "group": "Systems",
+      "items": [
+        "Linux",
+        "systemd",
+        "SQLite",
+        "Git"
+      ]
+    },
+    {
+      "group": "Web",
+      "items": [
+        "React",
+        "Next.js",
+        "FastAPI"
+      ]
+    }
+  ]
+}

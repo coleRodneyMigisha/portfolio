@@ -18,6 +18,8 @@ links:
   - label: "Code"
     url: "https://github.com/coleRodneyMigisha/tea"
 order: 4.6
+lab: true
+stage: 2
 visible: true
 ---
 

@@ -20,6 +20,7 @@ links:
   - label: "Code"
     url: "https://github.com/coleRodneyMigisha/airqo_cole_charis_assgnmnt"
 order: 3
+outcome: "live pipeline with hourly PM2.5 predictions"
 visible: true
 ---
 

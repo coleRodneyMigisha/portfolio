@@ -17,6 +17,8 @@ team: true
 image: ""
 links: []
 order: 3.4
+lab: true
+stage: 2
 visible: true
 ---
 
