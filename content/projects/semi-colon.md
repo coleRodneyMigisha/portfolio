@@ -20,6 +20,10 @@ links:
   - label: "Code"
     url: "https://github.com/coleRodneyMigisha/semi-colon"
 order: 3.2
+outcome: "released code editor for Linux, Windows and macOS"
+lab: true
+stage: 4
+demo: "semi-colon"
 visible: true
 ---
 

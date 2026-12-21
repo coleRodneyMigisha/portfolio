@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminal First · Dimensional Drawing · PF-06-TERMINAL-FIRST</title>
+<style>
+/* Four sheets: black ink on white paper (sheets 1-3), real tokens on sheet 4. System fonts only: Trebuchet MS, Consolas. */
+:root{--paper:#ececec;--sheet:#ffffff;--ink:#111;--ink2:#444;--ink3:#7a7a7a;--fill:#f3f3f3;--fill2:#e0e0e0;--f:"Trebuchet MS",Arial,sans-serif;--m:Consolas,monospace;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f)}
+.wrap{max-width:1760px;margin:0 auto;padding:20px 16px 40px}
+.pg{margin-bottom:28px}
+.scroll{overflow-x:auto;background:var(--sheet);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+svg{display:block;width:100%;min-width:1100px;height:auto}
+.tb{background:var(--sheet);border:1.2px solid var(--ink);border-radius:12px;display:grid;grid-template-columns:2.4fr 1.4fr 1.1fr .8fr .6fr .9fr 2.2fr;margin-bottom:10px;overflow:hidden}
+.tb>div{border-right:.8px solid var(--ink);padding:6px 12px;min-width:0}
+.tb>div:last-child{border-right:0}
+.tb h1{font:400 22px var(--f);letter-spacing:.1em;text-transform:uppercase;margin:2px 0 0}
+.tb .sub{font-size:9px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin-top:2px}
+.lbl{font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.v{font:400 11.5px var(--f);letter-spacing:.05em;text-transform:uppercase;margin-top:3px}
+.foot{display:flex;justify-content:space-between;font:400 10px var(--f);text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);padding:6px 2px 0}
+.foot b{color:var(--ink)}
+.border{fill:none;stroke:var(--ink);stroke-width:1.2}
+.obj{fill:var(--sheet);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.well{fill:var(--fill);stroke:var(--ink);stroke-width:1}
+.slot{fill:none;stroke:var(--ink2);stroke-width:.8;stroke-dasharray:4 3}
+.hug{fill:var(--fill2);stroke:var(--ink);stroke-width:1}
+.solid{fill:var(--ink);stroke:var(--ink);stroke-width:1}
+.thin{fill:none;stroke:var(--ink);stroke-width:.8}
+.thinf{fill:var(--sheet);stroke:var(--ink);stroke-width:.8}
+.ph{fill:none;stroke:var(--ink3);stroke-width:.8;stroke-dasharray:14 3 3 3}
+.cl{fill:none;stroke:var(--ink3);stroke-width:.7;stroke-dasharray:16 3 2 3}
+.dl{stroke:var(--ink);stroke-width:.7;fill:none}
+.ext{stroke:var(--ink);stroke-width:.55;fill:none}
+.arrow{fill:var(--ink)}
+.hl{stroke:var(--ink2);stroke-width:.7}
+.env{fill:none;stroke:var(--ink);stroke-width:.8;stroke-dasharray:10 3 2 3}
+.dt{font:400 11px var(--f);fill:var(--ink);paint-order:stroke;stroke:var(--sheet);stroke-width:4px;stroke-linejoin:round}
+.dts{font:400 9.5px var(--f);fill:var(--ink2);letter-spacing:.06em;text-transform:uppercase;paint-order:stroke;stroke:var(--sheet);stroke-width:3px}
+.dm{font:400 10.5px var(--m);fill:var(--ink);paint-order:stroke;stroke:var(--sheet);stroke-width:4px;stroke-linejoin:round}
+.sl{font:400 9px var(--f);fill:var(--ink2);letter-spacing:.08em;text-transform:uppercase}
+.slw{font:400 9px var(--f);fill:#fff;letter-spacing:.08em;text-transform:uppercase}
+.nt{font:400 10.5px var(--f);fill:var(--ink);letter-spacing:.05em;text-transform:uppercase}
+.nth{font:700 12px var(--f);fill:var(--ink);letter-spacing:.06em}
+.vt{font:400 12px var(--f);fill:var(--ink);letter-spacing:.1em;text-transform:uppercase}
+.mono{font-family:var(--m)}
+.nb{fill:var(--sheet);stroke:var(--ink);stroke-width:.9}
+.nbt{font:400 9.5px var(--f);fill:var(--ink)}
+.lead{stroke:var(--ink);stroke-width:.7;fill:none}
+.dot{fill:var(--ink)}
+.th{font:700 9.5px var(--f);fill:var(--ink);letter-spacing:.04em;text-transform:uppercase}
+.tc{font:400 9.5px var(--f);fill:var(--ink)}
+.tm{font:400 9.5px var(--m);fill:var(--ink)}
+.tbk{font:400 7px var(--f);fill:var(--ink2);letter-spacing:.04em;text-transform:uppercase}
+.gt{font:400 14px var(--m);fill:var(--ink)}
+@media print{
+ @page{size:420mm 297mm;margin:8mm}
+ body{background:#fff}
+ .wrap{max-width:none;padding:0}
+ .pg{margin:0;break-after:page;page-break-after:always}
+ .pg:last-child{break-after:auto;page-break-after:auto}
+ .scroll{overflow:visible;box-shadow:none}
+ svg{min-width:0;width:100%;max-height:248mm}
+ .tb{margin-bottom:6px}
+ .tb h1{font-size:19px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+<script>
+(function(){
+const ICONS={"github": {"a": "fill=\"currentColor\"", "i": "<path d=\"M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12\"/>"}, "linkedin": {"a": "fill=\"currentColor\"", "i": "<path d=\"M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z\"/>"}, "mail": {"a": "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "i": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"/>"}, "file": {"a": "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "i": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8\"/>"}, "ext": {"a": "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "i": "<path d=\"M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>"}, "term": {"a": "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "i": "<path d=\"m4 17 6-6-6-6M12 19h8\"/>"}, "flask": {"a": "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "i": "<path d=\"M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2M8.5 2h7M7 16h10\"/>"}, "folder": {"a": "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "i": "<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/>"}, "user": {"a": "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "i": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>"}, "battery": {"a": "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "i": "<rect width=\"16\" height=\"10\" x=\"2\" y=\"7\" rx=\"2\"/><path d=\"M22 11v2M6 11v2M10 11v2\"/>"}, "home": {"a": "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "i": "<path d=\"m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10\"/>"}, "gui": {"a": "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "i": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M3 9h18M9 21V9\"/>"}, "copy": {"a": "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "i": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>"}, "x": {"a": "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"", "i": "<path d=\"M18 6 6 18M6 6l12 12\"/>"}};
+const NS='http://www.w3.org/2000/svg';let sv,A,HAT,uid=0;
+const SHEETS=[['TERMINAL 1280','Desktop terminal: boot, ls, peek, floating demo windows, contact; cursor detail','1'],['GUI PHONE 390','Phone GUI: five screens, bottom tab bar, bottom sheet; desktop GUI at 1280','2'],['SYSTEM','Icons, commands, command window, motion, demos, budgets, type scale, phone detection','3'],['COLOUR','Real tokens on T1 and G1, colour roles with computed contrast, prompt, swatches','4']];
+SHEETS.forEach(([n,sc,i])=>{const d=document.createElement('div');d.className='pg';d.innerHTML=
+ '<header class="tb"><div><div class="lbl">Portfolio UI reference · dimensional drawing (propose)</div><h1>Terminal First · '+n+'</h1><div class="sub">'+sc+'</div></div>'+
+ '<div><div class="lbl">Dwg no.</div><div class="v">PF-06-TERMINAL-FIRST</div></div>'+
+ '<div><div class="lbl">Rev</div><div class="v">B · 2026-12-21</div></div>'+
+ '<div><div class="lbl">Sheet</div><div class="v">'+i+' of 4</div></div>'+
+ '<div><div class="lbl">Units</div><div class="v">px</div></div>'+
+ '<div><div class="lbl">Scale</div><div class="v">As noted</div></div>'+
+ '<div><div class="lbl">Source</div><div class="v" style="font-size:9.5px">Built preview, measured 1280×800 and 390×844. P = proposed (as built)</div></div></header>'+
+ '<div class="scroll"><svg id="sh'+i+'" viewBox="0 0 1700 1040" role="img" aria-label="Sheet '+i+' of 4: '+n+'"></svg></div>'+
+ '<div class="foot"><span>2026-12-21 &nbsp;|&nbsp; Portfolio UI reference</span><span><b>Terminal First, '+n+'</b> &nbsp;|&nbsp; '+i+'</span></div>';
+ document.getElementById('wrap').appendChild(d)});
+
+function mk(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)if(a[k]!=null)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
+function tx(x,y,s,c,a,p){const t=mk('text',Object.assign({x:x,y:y,class:c||'dt'},a||{}),p);t.textContent=s;return t}
+function begin(id,H){H=H||1040;sv=document.getElementById(id);sv.setAttribute('viewBox','0 0 1700 '+H);sv.innerHTML='';const n=uid++;const d=mk('defs',{});const m=mk('marker',{id:'ar'+n,viewBox:'0 0 10 10',refX:10,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse',markerUnits:'userSpaceOnUse'},d);mk('path',{d:'M0,1.7 L10,5 L0,8.3 z',class:'arrow'},m);
+ const pt=mk('pattern',{id:'hat'+n,width:5,height:5,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},d);mk('line',{x1:0,y1:0,x2:0,y2:5,class:'hl'},pt);A='url(#ar'+n+')';HAT='url(#hat'+n+')';rr(20,20,1660,H-40,16,'border')}
+function ln(x1,y1,x2,y2,c){return mk('line',{x1:x1,y1:y1,x2:x2,y2:y2,class:c||'thin'})}
+function rr(x,y,w,h,r,c,a){return mk('rect',Object.assign({x:x,y:y,width:w,height:h,rx:r,class:c},a||{}))}
+function dimH(x1,x2,y,e1,e2,l,o){o=o||{};[[x1,e1],[x2,e2]].forEach(([x,e])=>{if(e==null)return;const s=Math.sign(y-e)||1;mk('line',{x1:x,y1:e+s*3,x2:x,y2:y+s*5,class:'ext'})});
+ if(x2-x1>=28)mk('line',{x1:x1,y1:y,x2:x2,y2:y,class:'dl','marker-start':A,'marker-end':A});else{mk('line',{x1:x1-13,y1:y,x2:x1,y2:y,class:'dl','marker-end':A});mk('line',{x1:x2+13,y1:y,x2:x2,y2:y,class:'dl','marker-end':A});mk('line',{x1:x1,y1:y,x2:x2,y2:y,class:'dl'})}
+ tx((x1+x2)/2+(o.dx||0),(o.below?y+13:y-4)+(o.dy||0),l,o.c||'dt',{'text-anchor':'middle'})}
+function dimV(y1,y2,x,e1,e2,l,o){o=o||{};[[y1,e1],[y2,e2]].forEach(([y,e])=>{if(e==null)return;const s=Math.sign(x-e)||1;mk('line',{x1:e+s*3,y1:y,x2:x+s*5,y2:y,class:'ext'})});
+ if(y2-y1>=28)mk('line',{x1:x,y1:y1,x2:x,y2:y2,class:'dl','marker-start':A,'marker-end':A});else{mk('line',{x1:x,y1:y1-13,x2:x,y2:y1,class:'dl','marker-end':A});mk('line',{x1:x,y1:y2+13,x2:x,y2:y2,class:'dl','marker-end':A});mk('line',{x1:x,y1:y1,x2:x,y2:y2,class:'dl'})}
+ const c=(y1+y2)/2;if(o.side){const r=o.side==='r';tx(r?x+6:x-6,c+4,l,o.c||'dt',{'text-anchor':r?'start':'end'})}else tx(x-5,c,l,o.c||'dt',{'text-anchor':'middle',transform:'rotate(-90 '+(x-5)+' '+c+')'})}
+function callout(px,py,ex,ey,l,dir,c){const s=dir||(ex>=px?1:-1);mk('circle',{cx:px,cy:py,r:1.8,class:'dot'});mk('polyline',{points:px+','+py+' '+ex+','+ey+' '+(ex+s*10)+','+ey,class:'lead'});tx(ex+s*14,ey+4,l,c||'dt',{'text-anchor':s>0?'start':'end'})}
+function nb(x,y,n){mk('rect',{x:x-6,y:y-6,width:12,height:12,class:'nb'});tx(x,y+3.5,String(n),'nbt',{'text-anchor':'middle'})}
+function slotLabel(x,y,w,h,l,al){tx(al==='l'?x+5:x+w/2,y+h/2+3.2,l,'sl',{'text-anchor':al==='l'?'start':'middle'})}
+function title(x,y,t,s){tx(x,y,t,'vt',{'text-anchor':'middle'});if(s)tx(x,y+13,s,'dts',{'text-anchor':'middle'})}
+function detailRef(cx,cy,r,lbl,lx,ly){mk('circle',{cx:cx,cy:cy,r:r,class:'ph'});const a=Math.atan2(ly-cy,lx-cx);mk('line',{x1:cx+r*Math.cos(a),y1:cy+r*Math.sin(a),x2:lx,y2:ly,class:'lead'});tx(lx+(lx<cx?-4:4),ly+4,lbl,'dts',{'text-anchor':lx<cx?'end':'start'})}
+function xbox(x,y,w,h){mk('rect',{x:x,y:y,width:w,height:h,class:'thin'});mk('path',{d:'M'+x+','+y+' l'+w+','+h+' M'+(x+w)+','+y+' l'+(-w)+','+h,class:'thin'})}
+/* notes: list of [n, [lines]] drawn at x,y */
+function notes(x,y,list,gap){tx(x,y,'NOTES:','nth');tx(x+58,y,'(UNLESS OTHERWISE SPECIFIED)','nt');let yy=y+20;
+ list.forEach(([n,ls])=>{ls=[].concat(ls);if(n)nb(x+6,yy-4,n);ls.forEach((t,i)=>tx(x+(n?20:0),yy+i*13,t,'nt'));yy+=ls.length*13+(gap||5)});return yy}
+/* variable table: [code,variable,value,P] ; returns next y */
+let VW=[30,78,85,16];
+function vtab(x,y,ttl,rows){const rh=15;tx(x,y-7,ttl,'vt');const all=[['Code','Variable','Value','P']].concat(rows.map(r=>r[3]==='[TBD]'?[r[0],r[1],r[2]+' [TBD]','']:r));
+ all.forEach((r,i)=>{let cx=x;r.forEach((c,j)=>{mk('rect',{x:cx,y:y+i*rh,width:VW[j],height:rh,class:'thin'});
+    const cls=i?(j==0||j==2?'tm':'tc'):'th';tx(cx+(j==3?VW[j]/2:4),y+i*rh+10.5,c,cls,{'text-anchor':j==3?'middle':'start'});cx+=VW[j]})});return y+all.length*rh+30}
+/* generic table: widths array, header array, rows; monoCols = indexes using Consolas */
+function gtab(x,y,ttl,ws,hdr,rows,mono,rh){rh=rh||15;mono=mono||[];if(ttl)tx(x,y-7,ttl,'vt');const all=[hdr].concat(rows);
+ all.forEach((r,i)=>{let cx=x;r.forEach((c,j)=>{mk('rect',{x:cx,y:y+i*rh,width:ws[j],height:rh,class:'thin'});tx(cx+4,y+i*rh+10.5,c,i?(mono.includes(j)?'tm':'tc'):'th');cx+=ws[j]})});return y+all.length*rh+30}
+/* ordinate chain, vertical. segs [[a,b,label]], xl = dimension line x, fx = feature edge x; side -1 labels left, +1 right */
+function chainV(xl,segs,fx,side,o){o=o||{};side=side||-1;const ys=[segs[0][0]].concat(segs.map(s=>s[1]));
+ ys.forEach(y=>{ln(fx,y,xl+side*4,y,'ext');ln(xl-3,y+3,xl+3,y-3,'dl')});
+ ln(xl,ys[0],xl,ys[ys.length-1],'dl');let last=-1e9;
+ segs.forEach(([a,b,l],i)=>{const mid=(a+b)/2;const ly=Math.max(mid,last+11);last=ly;const lx=xl+side*(o.fan||16);
+  ln(xl,mid,xl+side*8,mid,'lead');if(Math.abs(ly-mid)>1)ln(xl+side*8,mid,lx,ly,'lead');else ln(xl+side*8,mid,lx,ly,'lead');
+  tx(lx+side*2,ly+3.5,l,o.c||'dm',{'text-anchor':side<0?'end':'start'})})}
+function chainH(yl,segs,fy,o){o=o||{};const up=o.up===false?1:-1;const xs=[segs[0][0]].concat(segs.map(s=>s[1]));
+ xs.forEach(x=>{ln(x,fy,x,yl+up*4,'ext');ln(x-3,yl+3,x+3,yl-3,'dl')});ln(xs[0],yl,xs[xs.length-1],yl,'dl');
+ let lastX=[-1e9,-1e9,-1e9],k=0;
+ segs.forEach(([a,b,l],i)=>{const mid=(a+b)/2;const w=l.length*6.2+6;let lv=0;for(let t=0;t<3;t++){const c=(i+t)%3;if(mid-w/2>lastX[c]){lv=c;break}lv=(i%3)}
+  lastX[lv]=mid+w/2;const ly=yl+up*(12+lv*11);ln(mid,yl,mid,ly+(up<0?2:-9),'lead');tx(mid,up<0?ly:ly+8,l,o.c||'dm',{'text-anchor':'middle'})})}
+window.K={mk,tx,begin,ln,rr,dimH,dimV,callout,nb,slotLabel,title,detailRef,xbox,notes,vtab,gtab,chainV,chainH,ICONS,gA:()=>A,gH:()=>HAT,setVW:w=>{VW=w},svg:()=>sv};
+})();
+</script>
+<script>
+/* ================= SHEET 1 · TERMINAL 1280 ================= */
+(function(){
+const {mk,tx,ln,rr,dimH,dimV,callout,nb,slotLabel,title,detailRef,xbox,notes,vtab,gtab,chainV,chainH}=K;
+K.begin('sh1',1160);const A=K.gA(),HAT=K.gH();
+const CW=9.35,LH=25.5;
+function scr(ox,oy,k){const X=v=>ox+v*k,Y=v=>oy+v*k;rr(ox,oy,1280*k,800*k,3,'obj');
+ const b=(x,y,w,h,c,l,al)=>{const e=rr(X(x),Y(y),w*k,h*k,Math.min(2,3*k),c);if(l)slotLabel(X(x),Y(y),w*k,h*k,l,al);return e};
+ return {X,Y,k,b}}
+function footer(S){const {b}=S;b(0,748,1280,52,'hug');ln(S.X(0),S.Y(748),S.X(1280),S.Y(748),'thin');
+ b(16,756,208.2,36,'slot');b(236.2,756,640.6,36,'slot');
+ [[888.8,86.3],[975.1,101.7],[1076.8,78.6],[1155.4,55.5],[1210.9,63.1]].forEach(([x,w])=>b(x,752.5,w,44,'slot'))}
+function cwin(S,h,rows){const {b,X,Y,k}=S;b(16,16,260,h,'well');ln(X(16),Y(53),X(276),Y(53),'thin');b(235,16.5,36,36,'hug');
+ let y=59;rows.forEach(r=>{b(25,y,242,r,'slot');y+=r})}
+/* ---------- T1 ---------- */
+{const S=scr(100,140,.29),{X,Y,b,k}=S;footer(S);
+ cwin(S,456,[50.5,50.5,50.5,50.5,50.5,50.5,50.5,50.5]);
+ b(300,16,841.2,25.5,'slot');b(300,16,37.4,25.5,'hug');b(337.4,16,9.35,25.5,'solid');
+ rr(X(337.4),Y(16),102.8*k,25.5*k,0,'slot',{fill:HAT,'fill-opacity':.5});
+ b(300,41.5,841.2,25.5,'slot');b(300,67,841.2,25.5,'slot');
+ b(300,100.5,528,212,'well');[250,200,380,130].forEach((w,i)=>b(315,111.5+26*i,w*.9,24,'slot'));
+ b(315,221.5,65.8,36,'hug');b(388.8,221.5,90.5,36,'hug');b(315,265.5,116.7,36,'hug');b(439.7,265.5,188.7,36,'hug');b(636.4,265.5,83.7,36,'hug');
+ tx(X(640),Y(500),'FREE · SCROLL AREA','sl',{'text-anchor':'middle'});
+ nb(X(290),Y(28),1);nb(X(346),Y(6),2);nb(X(1150),Y(54),3);nb(X(836),Y(200),4);nb(X(282),Y(30),5);nb(X(1100),Y(770),6);nb(X(445),Y(6),7);
+ /* top chain */
+ chainH(Y(0)-12,[[X(0),X(16),'S1'],[X(16),X(276),'W_CW'],[X(276),X(300),'G1'],[X(300),X(1141.2),'CMAX'],[X(1141.2),X(1280),'FLEX']],Y(0),{});
+ chainV(X(0)-12,[[Y(0),Y(16),'S1'],[Y(16),Y(41.5),'LH'],[Y(41.5),Y(92.5),'2·LH'],[Y(92.5),Y(100.5),'M_I'],[Y(100.5),Y(312.5),'H_I'],[Y(312.5),Y(748),'FLEX'],[Y(748),Y(800),'H_FT']],X(0),-1);
+ dimV(Y(0),Y(800),X(0)-84,X(0),X(0),'(REF 800)');
+ chainH(Y(800)+14,[[X(0),X(16),'S_FL'],[X(16),X(224.2),'HUG'],[X(224.2),X(236.2),'G_F'],[X(236.2),X(876.8),'FLEX'],[X(876.8),X(888.8),'G_F'],[X(888.8),X(1274),'HUG ×5'],[X(1274),X(1280),'S_FR']],Y(800),{up:false});
+ title(X(640),Y(800)+62,'T1 · boot','Scale 0.29:1 · 1280×800 · after the boot lines and intro card finish');}
+/* ---------- T2 ---------- */
+{const S=scr(545,140,.29),{X,Y,b,k}=S;footer(S);
+ cwin(S,343.5,[50.5,50.5,89.5,50.5,50.5]);
+ b(300,16,841.2,25.5,'slot');
+ rr(X(300),Y(41.5),411.3*k,331.5*k,1,'slot');rr(X(729.9),Y(41.5),411.3*k,331.5*k,1,'slot');
+ for(let i=1;i<13;i++){ln(X(300),Y(41.5+i*LH),X(711.3),Y(41.5+i*LH),'cl');ln(X(729.9),Y(41.5+i*LH),X(1141.2),Y(41.5+i*LH),'cl')}
+ b(300,373,841.2,25.5,'slot');b(300,398.5,841.2,25.5,'slot');b(300,398.5,37.4,25.5,'hug');b(346.4,398.5,9.35,25.5,'solid');
+ tx(X(505),Y(200),'NAME · STATUS','sl',{'text-anchor':'middle'});tx(X(935),Y(200),'NAME · STATUS','sl',{'text-anchor':'middle'});
+ nb(X(1160),Y(200),8);nb(X(290),Y(28),5);
+ chainH(Y(0)-12,[[X(16),X(276),'W_CW'],[X(276),X(300),'G1']],Y(0),{});
+ dimH(X(16),X(300),Y(0)-50,Y(0),Y(0),'ML = W_CW + G1 = 284');
+ chainH(Y(800)+14,[[X(300),X(711.3),'W_LC'],[X(711.3),X(729.9),'G_LC'],[X(729.9),X(1141.2),'W_LC']],Y(424),{up:false});
+ chainV(X(0)-12,[[Y(16),Y(41.5),'LH'],[Y(41.5),Y(373),'13·LH'],[Y(373),Y(398.5),'LH'],[Y(398.5),Y(424),'LH']],X(0),-1);
+ title(X(640),Y(800)+68,'T2 · ls in projects (after clear)','Scale 0.29:1 · text column starts at X_COL = S1 + ML = 300');}
+/* ---------- T2c collapsed inset ---------- */
+{const k=.4,ox=985,oy=165,X=v=>ox+v*k,Y=v=>oy+v*k;
+ rr(X(0),Y(0),560*k,300*k,2,'obj');
+ mk('rect',{x:X(16),y:Y(16),width:260*k,height:343.5*k,rx:2,class:'env'});
+ rr(X(16),Y(16),137*k,38*k,3,'hug');tx(X(16)+137*k/2,Y(16)+38*k/2+3,'PILL','sl',{'text-anchor':'middle'});
+ rr(X(16),Y(68),400*k,LH*k,1,'slot');slotLabel(X(16),Y(68),400*k,LH*k,'PROMPT','l');
+ rr(X(16),Y(93.5),520*k,LH*k*5,1,'slot');slotLabel(X(16),Y(93.5),520*k,LH*k*5,'TEXT COLUMN · FROM S1','l');
+ mk('line',{x1:X(300),y1:Y(0),x2:X(300),y2:Y(300),class:'ph'});
+ dimH(X(16),X(153),Y(0)-12,Y(0),Y(16),'PILL_W');
+ dimV(Y(16),Y(54),X(0)-12,X(0),X(0),'PILL_H');
+ dimV(Y(16),Y(68),X(470),X(440),X(440),'S1+PT_C',{side:'r'});
+ dimH(X(16),X(300),Y(300)+14,Y(300),Y(300),'X_COL = S1 = 16',{below:true});
+ tx(X(300)+3,Y(255),'EXPANDED X_COL','dts');
+ nb(X(520),Y(280),9);
+ title(X(280),Y(300)+58,'T2c · window collapsed','Scale 0.4:1 · partial view 560×300');}
+/* ---------- T4 ---------- */
+{const S=scr(100,510,.29),{X,Y,b,k}=S;footer(S);
+ cwin(S,443.5,[50.5,50.5,89.5,50.5,50.5]);b(300,16,420,25.5,'slot');
+ const W=[[760,90,480,501.3,41],[730,126,480,473.5,42],[700,162,480,261.5,43]];
+ W.forEach(([x,y,w,h,z],i)=>{rr(X(x),Y(y),w*k,h*k,3,'obj');rr(X(x),Y(y),w*k,36*k,0,'hug');
+  [0,1,2].forEach(j=>mk('circle',{cx:X(x+17+16*j),cy:Y(y+18),r:5*k,class:'thinf'}));
+  rr(X(x+w-40),Y(y+.5),36*k,36*k,1,'thinf');rr(X(x+10),Y(y+46),(w-20)*k,(h-56)*k,1,'slot');slotLabel(X(x+10),Y(y+46),(w-20)*k,(h-56)*k,'BODY SLOT · DEMO'+(i==2?'':''));});
+ callout(X(900),Y(560),X(330),Y(620),'z 41 · FIRST',-1,'dts');
+ callout(X(800),Y(580),X(330),Y(660),'z 42',-1,'dts');
+ callout(X(760),Y(400),X(330),Y(700),'z 43 · TOP',-1,'dts');
+ /* chains */
+ chainH(Y(0)-12,[[X(700),X(730),'CAS_X'],[X(730),X(760),'CAS_X'],[X(760),X(1240),'W_WIN 480'],[X(1240),X(1280),'E_R']],Y(90),{});
+ chainV(X(1280)+10,[[Y(0),Y(90),'E_T'],[Y(90),Y(126),'CAS_Y'],[Y(126),Y(162),'CAS_Y']],X(1240),1,{fan:12});
+ nb(X(740),Y(108),10);nb(X(1222),Y(108),11);nb(X(1222),Y(60),12);
+ detailRef(X(1220),Y(108),14,'B',X(1262),Y(40));
+ title(X(640),Y(800)+26,'T4 · try-out: three floating windows','Scale 0.29:1 · z-order 41 < 42 < 43 · window note shown');}
+/* ---------- T3 ---------- */
+{const k=.44,ox=545,oy=510,X=v=>ox+(v-300)*k,Y=v=>oy+v*k;
+ rr(X(300),Y(0),841.2*k,LH*k,1,'slot');slotLabel(X(300),Y(0),841.2*k,LH*k,'PROMPT + COMMAND','l');
+ const P=31.5;
+ rr(X(300),Y(P),112.2*k,112.2*k,1,'hug');xbox(X(300),Y(P),112.2*k,112.2*k);
+ tx(X(300)+112.2*k/2,Y(P)+112.2*k+10,'MARK 12ch × 6','sl',{'text-anchor':'middle'});
+ const rows=[[0,25.5,'name'],[27.5,25.5,'status'],[55,25.5,'date'],[82.5,25.5,'group'],[110,27.7,'stack'],[139.7,76.5,'summary'],[218.2,25.5,'outcome'],[245.7,25.5,'links'],[273.2,25.5,'demo']];
+ rows.forEach(([y,h,l])=>{rr(X(440.2),Y(P+y),84.1*k,h*k,1,'slot');rr(X(533.7),Y(P+y),607.5*k,h*k,1,'slot');
+  if(h>26)slotLabel(X(533.7),Y(P+y),607.5*k,h*k,l==='summary'?'VALUE · WRAPS 3 LINES':l==='stack'?'TAGS · HUG':'VALUE SLOT','l')});
+ tx(X(440.2)+84.1*k/2,Y(P+8),'LABEL','sl',{'text-anchor':'middle'});
+ rr(X(300),Y(336.2),841.2*k,LH*k,1,'slot');slotLabel(X(300),Y(336.2),841.2*k,LH*k,'PROMPT','l');
+ chainH(Y(0)-10,[[X(300),X(412.2),'MARK_W'],[X(412.2),X(440.2),'GAP_PK'],[X(440.2),X(524.3),'LBL_W'],[X(524.3),X(533.7),'G_KV'],[X(533.7),X(1141.2),'VAL · FILL']],Y(0),{});
+ chainV(X(300)-14,[[Y(0),Y(25.5),'LH'],[Y(31.5),Y(330.2),'(REF 298.7)'],[Y(336.2),Y(361.7),'LH']],X(300),-1,{fan:12});
+ chainV(X(1141.2)+10,[[Y(P+110),Y(P+137.7),'H_STK'],[Y(P+139.7),Y(P+216.2),'3·LH']],X(1141.2),1,{fan:10});
+ nb(X(1160),Y(0)+4,13);nb(X(290)+8,Y(P)+4,14);
+ title(X(720),Y(361.7)+38,'T3 · peek <name>','Scale 0.44:1 · 9 rows · narrow: mark above');}
+/* ---------- T5 ---------- */
+{const k=.46,ox=1000,oy=510,X=v=>ox+(v-300)*k,Y=v=>oy+v*k;
+ rr(X(300),Y(0),450.8*k,LH*k,1,'slot');slotLabel(X(300),Y(0),450.8*k,LH*k,'PROMPT','l');
+ const Y0=31.5;
+ for(let i=0;i<5;i++){const y=Y0+i*40;rr(X(300),Y(y),i<4?450.8*k:123*k,36*k,2,'hug');
+  if(i<4){xbox(X(300),Y(y+8),19.5*k,19.5*k);rr(X(329.5),Y(y+5),84.1*k,25.5*k,1,'slot');rr(X(423.6),Y(y+5),300*k,25.5*k,1,'slot')}else{xbox(X(300),Y(y+8),19.5*k,19.5*k)}}
+ tx(X(329.5)+42*k,Y(Y0+19),'LABEL','sl',{'text-anchor':'middle'});tx(X(423.6)+4,Y(Y0+19),'VALUE · LINK','sl');tx(X(300)+62*k,Y(Y0+160+22),'COPY EMAIL','sl',{'text-anchor':'middle'});
+ chainH(Y(0)-10,[[X(300),X(319.5),'I_CT'],[X(319.5),X(329.5),'G_CI'],[X(329.5),X(413.6),'W_CL'],[X(413.6),X(423.6),'G_CI'],[X(423.6),X(750.8),'FLEX']],Y(0),{});
+ chainV(X(300)-12,[[Y(Y0),Y(Y0+36),'H_CR'],[Y(Y0+160),Y(Y0+196),'H_CR']],X(300),-1,{fan:10});
+ dimV(Y(Y0),Y(Y0+196),X(300)-62,X(300),X(300),'(REF 196)');
+ nb(X(760),Y(Y0)+18,15);
+ title(X(525),Y(Y0+196)+52,'T5 · contact','Scale 0.46:1 · same links stay in footer');}
+/* ---------- cursor detail 3:1 ---------- */
+{const q=3,cw=CW*q,ch=LH*q,ox=470,oy=895;
+ tx(ox,845,'DETAIL C · CURSOR','vt');tx(ox,858,'3:1 · 6 cells shown','dts');
+ for(let i=0;i<=6;i++)ln(ox+i*cw,oy,ox+i*cw,oy+ch,'cl');
+ ln(ox,oy,ox+6*cw,oy,'thin');ln(ox,oy+ch,ox+6*cw,oy+ch,'thin');
+ tx(ox+cw*.5,oy+ch/2+7,'>','gt',{'text-anchor':'middle',style:'font-weight:700;font-size:24px'});tx(ox+cw*2.5,oy+ch/2+7,'~','gt',{'text-anchor':'middle',style:'font-weight:700;font-size:24px'});
+ rr(ox+3*cw,oy,2*cw,ch,0,'hug',{fill:HAT,'fill-opacity':.6,style:'stroke-dasharray:3 2'});
+ rr(ox+5*cw,oy,cw,ch,0,'solid');
+ dimH(ox+5*cw,ox+6*cw,oy-6,oy,oy,'CUR_W',{dy:-1});
+ dimH(ox+3*cw,ox+5*cw,oy-22,oy,oy,'L_TR = n·CW',{});
+ dimV(oy,oy+ch,ox+6*cw+12,ox+6*cw,ox+6*cw,'CUR_H = LH',{side:'r'});
+ dimH(ox,ox+cw,oy+ch+14,oy+ch,oy+ch,'CW = 9.35',{below:true,dx:20});
+ tx(ox,oy+ch+44,'ONE CELL, SOLID, NO BLINK.','dts');
+ tx(ox,oy+ch+57,'TRAIL LAGS T_TRL, THEN CATCHES UP.','dts');
+ tx(ox,oy+ch+70,'T_CUR .10 S BUILT · SPRING .125 S [TBD].','dts');}
+/* ---------- details D, B, E ---------- */
+{const ox=720;
+ let y=866;tx(ox,836,'DETAIL D · ls row','vt');tx(ox+130,836,'1:1 · W_LC = 411.3','dts');
+ const e=(x,w,c,l)=>{rr(ox+x,y,w,LH,2,c);if(l)slotLabel(ox+x,y,w,LH,l)};
+ e(0,411.3,'thin');e(0,CW,'hug');e(CW+CW,100,'slot','NAME');e(CW+CW+110,52,'hug','[DEMO]');e(307,104.3,'slot','• STATUS');
+ dimH(ox,ox+CW,y-5,y,y,'*',{dy:-1});dimH(ox+2*CW,ox+2*CW+100,y-5,y,y,'HUG',{c:'dts'});dimH(ox+307,ox+411.3,y-5,y,y,'HUG',{c:'dts'});
+ dimH(ox+2*CW+162,ox+307,y+LH+14,y+LH,y+LH,'FLEX',{below:true,c:'dts'});
+ y=968;tx(ox,938,'DETAIL B · window title bar','vt');tx(ox+250,938,'1:1 · W_WIN = 480','dts');
+ rr(ox,y,480,36,3,'hug');[0,1,2].forEach(j=>mk('circle',{cx:ox+17+16*j,cy:y+18,r:5,class:'thinf'}));
+ rr(ox+60,y+8,300,20,2,'slot');slotLabel(ox+60,y+8,300,20,'TITLE SLOT · FLEX · DRAG HANDLE');
+ rr(ox+440,y+.5,36,36,3,'thinf');tx(ox+458,y+23,'×','gt',{'text-anchor':'middle'});rr(ox+436,y-4,44,44,4,'slot');
+ dimH(ox,ox+12,y+50,y+36,y+36,'S_TB',{below:true,dx:-12});dimH(ox+12,ox+54,y+50,y+28,y+28,'3·DOT',{below:true,c:'dts'});
+ dimH(ox+440,ox+476,y+50,y+36,y+36,'W_X',{below:true,dx:-4});dimV(y,y+36,ox+496,ox+480,ox+480,'H_TB',{side:'r'});
+ tx(ox+300,y-8,'HIT 44 (TOUCH)','dts');
+ y=1070;tx(ox,1050,'DETAIL E · ghost text and did-you-mean','vt');
+ rr(ox,y,37.4,LH,0,'hug');tx(ox+18,y+17,'> ~','gt',{'text-anchor':'middle'});rr(ox+37.4,y,CW,LH,0,'solid');rr(ox+37.4,y,102.8,LH,0,'slot',{fill:HAT,'fill-opacity':.5});
+ tx(ox+150,y+16,'GHOST · GH_W = n·CW · AFTER 6 S IDLE · TAB OR -> ACCEPTS','dts');
+ const y2=1103;rr(ox,y2,230,LH,2,'slot');slotLabel(ox,y2,230,LH,'ERROR LINE · MUTED','l');
+ rr(ox+240,y2,70,LH,2,'slot');slotLabel(ox+240,y2,70,LH,'LEAD-IN');rr(ox+316,y2-5,42.5,36,6,'hug');tx(ox+337,y2+16,'CMD','sl',{'text-anchor':'middle'});
+ dimV(y2-5,y2+31,ox+372,ox+358,ox+358,'H_B 36',{side:'r'});dimH(ox+316,ox+358.5,y2+43,y2+31,y2+31,'HUG',{below:true,c:'dts',dy:-2});
+ tx(ox+420,y2+16,'CHIP RUNS THE FIX','dts');}
+/* ---------- notes ---------- */
+notes(50,845,[[1,['CELL GRID: CW = .55·FS, LH = 1.5·FS, FS 17. CW FOLLOWS THE','RESOLVED MONOSPACE FONT [TBD PER OS]. COLUMN <= 90ch.']],
+[2,['PROMPT = ">" SP "(branch)" DIR SP.','(branch) ONLY INSIDE A PROJECT FOLDER.']],
+[3,['CURSOR: 1 CELL, SOLID, NO BLINK, GLIDES.','UNFOCUSED: OUTLINE ONLY.']],
+[4,['TEXT COLUMN X_COL = S1 + W_CW + G1 (WINDOW OPEN);','S1 WHEN COLLAPSED (PROMPT DROPS BY PT_C).']],
+[5,['COMMANDS WINDOW STARTS COLLAPSED BELOW BP_W [TBD].','NAMES ARE BUTTONS: CLICK TYPES, RUNS IF NO ARGUMENT.']],
+[6,['FOOTER ALWAYS PRESENT; ICON HIT HEIGHT 44;','TEXT LABELS ON WIDE SCREENS ONLY.']],
+[7,['GHOST AND DID-YOU-MEAN: SEE DETAIL E.','./gui STAYS QUIET (BOOT LINE 2).']],
+[8,['LS GRID: 2 COLUMNS, MIN 30ch, GAP 2ch.','STATUS = COLOUR + WORD. * FEATURED, [demo] = HAS DEMO.']],
+[9,['DEMO WINDOWS: MAX 3, CLICK TO RAISE, ESC CLOSES TOP,','ARROW KEYS MOVE THE FOCUSED TITLE BAR.']]],4);
+/* ---------- tables ---------- */
+K.setVW([38,66,102,12]);
+{let y=88,x=1222;
+ y=vtab(x,y,'Terminal grid',[['FS','font-size','17','P'],['LH','line-height','1.5·FS = 25.5','P'],['CW','cell-width','.55·FS = 9.35','P'],['CMAX','col-max','90·CW = 841.2','P'],['S1','scroll-pad-x','16','P'],['S2','scroll-pad-b','24','P'],['W_VP','viewport-w','1280 ref','P'],['H_VP','viewport-h','800 ref','P'],['H_FT','footer-h','52','P'],['H_SC','scroll-h','H_VP−H_FT=748','P'],['ML','col-offset','W_CW+G1 = 284','P'],['X_COL','col-x','S1+ML = 300','P'],['PT_C','col-top-coll','52','P'],['BP_W','collapse-bp','1100 spec','[TBD]']]);
+ y=vtab(x,y,'Cursor',[['CUR_W','cursor-w','1·CW = 9.35','P'],['CUR_H','cursor-h','LH = 25.5','P'],['T_CUR','glide','.10 s built','P'],['T_SPR','spring (spec)','.125 s','[TBD]'],['T_TRL','trail','.19 s','P'],['TRL_A','trail-alpha','.35','P'],['T_GH','ghost-delay','6 s','P']]);
+ y=vtab(x,y,'Commands window',[['X_CW','x = y','16','P'],['W_CW','width','260','P'],['H_CWH','header-h','36','P'],['W_CB','collapse-btn','36 (44 touch)','P'],['H_LI','row (1 line)','50.5','P'],['H_LI3','row (3 lines)','89.5','P'],['S_LT','list-pad-top','6','P'],['S_LB','list-pad-bot','8','P'],['H_CW','height, n rows','2B+36+14+sum rows','P'],['','n = 8 (home)','=456 (8 rows)','P'],['PILL_W','pill-w','137','P'],['PILL_H','pill-h','38','P'],['NOTE_H','demo note','94 + 6','P']]);
+ y=vtab(x,y,'Footer bar',[['H_FT','footer-h','52','P'],['H_ICO','icon hit-h','44','P'],['W_ICO','icon hit-w','HUG 55–102','P'],['I_FT','icon drawn','16','P'],['S_FL','pad-left','16','P'],['S_FR','pad-right','6','P'],['G_F','gap','12','P']]);
+ x=1450;y=88;
+ y=vtab(x,y,'Floating windows',[['W_WIN','width','480 · max vw−16','P'],['H_TB','title-bar-h','36 (44 touch)','P'],['W_X','close hit','36 (44 touch)','P'],['DOT','dot','10, pitch 16','P'],['S_TB','title pad-x','12 / 4','P'],['R_WIN','radius','8','P'],['E_R','edge-right','1280−1240 = 40','P'],['E_T','edge-top','90','P'],['CAS_X','cascade-x','−30','P'],['CAS_Y','cascade-y','+36','P'],['Z_WIN','z-index','41, 42, 43','P'],['MAXW','max windows','3','P']]);
+ y=vtab(x,y,'Peek panel',[['MARK_W','mark-w','12ch = 112.2','P'],['GAP_PK','mark gap','3ch = 28.04','P'],['LBL_W','label col','9ch = 84.1','P'],['G_KV','label gap','1ch = 9.35','P'],['G_ROW','row gap','2','P'],['H_STK','stack row','27.7','P'],['','panel h','4·LH+H_STK=129.7','P'],['','+6·LH+16','= 298.7','P']]);
+ y=vtab(x,y,'Contact block',[['H_CR','row-h','36 (44 touch)','P'],['G_CR','row gap','4','P'],['I_CT','icon','1.15em = 19.5','P'],['G_CI','icon gap','10','P'],['W_CL','label col','9ch = 84.1','P'],['H_CB','block h','5·36+4·4 = 196','P']]);
+ y=vtab(x,y,'Intro card',[['W_I','width','60ch@16 = 528','P'],['B','border','1','P'],['S_I','pad y · x','10 · 14','P'],['LH_I','line (×4)','24 + gap 2','P'],['M_IR','row top','6','P'],['H_B','button / chip','36 (44 touch)','P'],['G_B','button gap','8','P'],['H_I','height','= 212','P'],['','1+10+96+6+2+6','=121 (buttons)','P'],['','121+80+10+1','=212','P'],['M_I','top margin','8','P']]);
+ y=vtab(x,y,'ls and chips',[['W_LC','ls column','411.3','P'],['G_LC','ls gap','2ch = 18.7','P'],['MIN_LC','col min','30ch = 280.4','P'],['','2·W_LC+G_LC','841.3 ~ CMAX','P'],['GH_W','ghost width','n·CW (11 = 102.8)','P']]);}
+})();
+
+</script>
+<script>
+/* ================= SHEET 2 · GUI PHONE 390 ================= */
+(function(){
+const {mk,tx,ln,rr,dimH,dimV,callout,nb,slotLabel,title,xbox,notes,vtab,gtab,chainV,chainH}=K;
+K.begin('sh2',1160);const HAT=K.gH();
+const k=.5,OY=135;
+function phone(i,ttl,sub){const ox=100+255*i,X=v=>ox+v*k,Y=v=>OY+v*k;rr(ox,OY,390*k,844*k,6,'obj');
+ const b=(x,y,w,h,c,l,al)=>{const e=rr(X(x),Y(y),w*k,h*k,Math.min(3,4*k),c);if(l)slotLabel(X(x),Y(y),w*k,h*k,l,al);return e};
+ title(ox+195*k,OY+844*k+36,ttl,sub);return {X,Y,b,ox}}
+function topbar(S){S.b(16,16,150,44,'slot','PATH','l');S.b(239.2,16,134.8,44,'hug','TERMINAL BTN')}
+function card(S,y,h,lab){const {b,X,Y}=S;b(16,y,358,h,'well');b(17,y+1,356,44,'hug');[0,1,2].forEach(j=>mk('circle',{cx:X(34+16*j),cy:Y(y+23),r:5*k,class:'thinf'}));b(81,y+13,150,20,'slot');}
+function tabbar(S,act){const {b,X,Y}=S;b(0,787,390,57,'hug');for(let j=0;j<5;j++){if(j)ln(X(78*j),Y(787),X(78*j),Y(844),'thin');
+ xbox(X(78*j+28),Y(797),11,11);rr(X(78*j+17),Y(824),44*k,8*k,1,'slot')}
+ rr(X(act*78+1),Y(788),76*k,55*k,0,'slot',{fill:HAT,'fill-opacity':.35})}
+function body(S,y,list){list.forEach(([h,l,w,g])=>{S.b(33,y,w||324,h,'slot',l,'l');y+=h+(g==null?12:g)})}
+/* G1 */
+{const S=phone(0,'G1 · Home','Scale 0.5:1 · 390×844');const {b,X,Y}=S;topbar(S);
+ card(S,72,399.8);b(33,133,300,33,'slot','TITLE SLOT','l');b(310.6,133,14.3,26,'solid');b(33,176,324,54,'slot','TAGLINE · WRAPS','l');b(33,240,324,100,'slot','PARAGRAPH','l');b(33,352,324,60,'slot','STATUS LINE','l');
+ card(S,487.8,344.2);b(33,548,324,30,'slot','H2 > SLOT','l');b(33,590,324,30,'slot','H3 SLOT','l');b(33,625.6,324,15,'slot','STAGE ROW','l');b(33,716.9,196.3,44,'hug','CTA');b(33,770.9,187.5,44,'hug','2ND CTA');
+ b(0,787,390,57,'hug');tabbar(S,0);
+ ln(X(16),Y(844),X(374),Y(844),'ph');tx(X(195),Y(844)-3,'· · ·','sl',{'text-anchor':'middle'});
+ chainV(S.ox-8,[[Y(0),Y(16),'S_P'],[Y(16),Y(60),'H_TOP'],[Y(60),Y(72),'G_TOP'],[Y(72),Y(471.8),'HUG'],[Y(471.8),Y(487.8),'S_C'],[Y(487.8),Y(787),'HUG'],[Y(787),Y(844),'H_TABS']],S.ox,-1,{fan:12});
+ chainH(OY-8,[[X(0),X(16),'S_P'],[X(16),X(374),'FILL'],[X(374),X(390),'S_P']],OY,{});
+ nb(X(250),Y(95),1);nb(X(365),Y(500),2);nb(X(8),Y(840),3);nb(X(360),Y(70),4);}
+/* G2 */
+{const S=phone(1,'G2 · Work','Scale 0.5:1 · list of project cards');const {b,X,Y}=S;topbar(S);
+ b(16,72,358,32,'slot','H2 > SLOT','l');b(16,114,52.1,44,'hug');b(76.1,114,165.3,44,'hug');b(16,166,200.2,44,'hug');b(16,218,181,44,'hug','CHIP ROW 3');tx(X(120),Y(136),'FILTER CHIPS','sl',{'text-anchor':'middle'});
+ [278,567.5].forEach(y=>{card(S,y,273.5);b(33,y+61,200,28,'slot','NAME LINK','l');b(33,y+94,324,30,'slot','META','l');b(33,y+136,324,90,'slot','SUMMARY · WRAPS','l')});
+ tabbar(S,1);
+ chainV(S.ox-8,[[Y(72),Y(104),'H2'],[Y(104),Y(114),'S_H'],[Y(114),Y(262),'3·H_CH+2·G_CH'],[Y(262),Y(278),'S_C'],[Y(278),Y(551.5),'HUG'],[Y(551.5),Y(567.5),'S_C']],S.ox,-1,{fan:14});
+ nb(X(250),Y(136),5);nb(X(365),Y(300),2);}
+/* G3 */
+{const S=phone(2,'G3 · Lab, demo sheet open','Scale 0.5:1 · bottom sheet full height');const {b,X,Y,ox}=S;topbar(S);
+ b(16,72,358,32,'slot');card(S,207.6,329.5);card(S,553.1,358.3);tabbar(S,2);
+ rr(ox,OY,195,422,6,'solid',{opacity:.6});
+ rr(X(0),Y(12),390*k,832*k,8,'obj');rr(X(0),Y(12),390*k,48*k,0,'hug');[0,1,2].forEach(j=>mk('circle',{cx:X(17+16*j),cy:Y(36),r:5*k,class:'thinf'}));
+ b(80,24,150,24,'slot','PATH','l');b(341,14.5,44,44,'hug','×');
+ const bd=[[44,'RANGE SLIDER'],[44,'TOGGLE ×2'],[44,'RULER'],[70,'RESULT'],[44,'QUICK ×4'],[80,'LEGEND']];let y=84;bd.forEach(([h,l])=>{b(16,y,358,h,'slot',l,'l');y+=h+14});
+ b(16,y,358,830-y,'slot','FREE','l');
+ chainV(S.ox-8,[[Y(0),Y(12),'V_SH'],[Y(12),Y(61),'H_SHH'],[Y(61),Y(844),'BODY · FILL']],S.ox,-1,{fan:12});
+ dimH(X(341),X(385),Y(12)-6,Y(14.5),Y(14.5),'W_SC',{dy:-4});
+ nb(X(190),Y(30),6);nb(X(300),Y(640),7);}
+/* G4 */
+{const S=phone(3,'G4 · About','Scale 0.5:1 · stacked window cards');const {b,X,Y}=S;topbar(S);
+ card(S,72,361.5);b(33,133,324,32,'slot','H2 > SLOT','l');b(33,175,324,163,'slot','PARAGRAPH','l');b(33,350,324,54,'slot','BOLD LINE','l');
+ card(S,449.5,388.5);b(33,510.5,324,32,'slot','H2 > SLOT','l');b(33,552,324,200,'slot','ROW SLOT · ×N','l');
+ ln(X(16),Y(844),X(374),Y(844),'ph');tabbar(S,3);
+ chainV(S.ox-8,[[Y(72),Y(133),'H_TB+S_CB'],[Y(133),Y(165),'H2'],[Y(165),Y(175),'S_H'],[Y(175),Y(433.5),'HUG'],[Y(433.5),Y(449.5),'S_C']],S.ox,-1,{fan:14});
+ nb(X(365),Y(100),2);}
+/* G5 */
+{const S=phone(4,'G5 · Contact','Scale 0.5:1 · four link rows');const {b,X,Y}=S;topbar(S);
+ b(16,72,358,32,'slot','H2 > SLOT','l');b(16,114,358,27.2,'slot','LEAD LINE','l');
+ for(let i=0;i<4;i++){const y=153.2+i*74.2;b(16,y,358,64.2,'hug');xbox(X(33),Y(y+19),26*k,26*k);b(73,y+10,170,19,'slot','LABEL','l');b(73,y+33,250,22,'slot','VALUE','l')}
+ b(16,449.9,152.4,44,'hug','COPY BTN');tabbar(S,4);
+ chainV(S.ox-8,[[Y(72),Y(104),'H2'],[Y(104),Y(114),'S_H'],[Y(114),Y(141.2),'HUG'],[Y(141.2),Y(153.2),'G_LD'],[Y(153.2),Y(217.4),'H_LNK'],[Y(217.4),Y(227.4),'G_LNK']],S.ox,-1,{fan:14});
+ dimH(X(16),X(33),Y(160)-20,Y(153.2),Y(172),'S_LX',{dx:-6});
+ dimV(Y(153.2),Y(217.4),X(374)+8,X(374),X(374),'>=60',{side:'r'});
+ nb(X(300),Y(180),8);}
+/* ---------- desktop GUI at 1280, scale .3 ---------- */
+{const k=.3,ox=100,oy=745,X=v=>ox+v*k,Y=v=>oy+v*k;rr(ox,oy,384,240,3,'obj');
+ const b=(x,y,w,h,c,l)=>{rr(X(x),Y(y),w*k,h*k,2,c);if(l)slotLabel(X(x),Y(y),w*k,h*k,l)};
+ b(0,0,92,800,'hug');for(let j=0;j<5;j++){b(8,12+72*j,76,72,'slot')}
+ mk('rect',{x:X(60),y:Y(0),width:1160*k,height:800*k,class:'ph'});
+ [[80,287.3],[383.3,259],[658.3,142]].forEach(([y,h])=>{b(176,y,1020,h,'well');b(177,y+1,1018,44,'hug')});
+ b(1060,24,136,44,'hug');
+ chainH(oy-12,[[X(0),X(92),'W_RAIL'],[X(92),X(176),'FLEX'],[X(176),X(1196),'FILL = 1020'],[X(1196),X(1280),'FLEX']],oy,{});
+ dimH(X(60),X(1220),oy-58,oy,oy,'GUI_W = 116 + 1020 + 24 = 1160');
+ chainV(ox-10,[[Y(0),Y(12),'S_RT'],[Y(12),Y(372),'5·H_RI']],ox,-1,{fan:10});
+ chainH(oy+240+12,[[X(60),X(176),'PL'],[X(1196),X(1220),'PR']],oy+240,{up:false});
+ nb(X(46),Y(400),9);
+ title(ox+192,oy+240+52,'G6 · desktop GUI, left rail','Scale 0.3:1 · 1280×800 · tab bar becomes a rail');}
+/* ---------- title strip detail 1:1 ---------- */
+{const ox=540,oy=745;tx(ox,oy-44,'DETAIL F · title strip','vt');tx(ox+200,oy-44,'1:1','dts');
+ rr(ox,oy,358,60,8,'well');rr(ox+1,oy+1,356,44,0,'hug');ln(ox+1,oy+45,ox+357,oy+45,'thin');
+ [0,1,2].forEach(j=>mk('circle',{cx:ox+18+16*j,cy:oy+23,r:5,class:'thinf'}));
+ rr(ox+65,oy+13,200,20,2,'slot');slotLabel(ox+65,oy+13,200,20,'PATH SLOT · MONO 14','l');
+ dimH(ox+1,ox+13,oy-6,oy,oy,'S_TBX',{dx:-10});dimH(ox+13,ox+55,oy+60+14,oy+34,oy+34,'3 DOTS · PITCH 16',{below:true,c:'dts'});
+ dimH(ox+55,ox+65,oy+60+28,oy+34,oy+33,'G_TBL',{below:true,dx:6});
+ dimV(oy+1,oy+45,ox+372,ox+357,ox+357,'H_TB 44',{side:'r'});
+ dimV(oy+45,oy+60,ox-14,ox,ox,'S_CB',{side:'l'});rad();
+ function rad(){callout(ox+2,oy+58,ox-20,oy+84,'R_C 8',-1)}
+ nb(ox+330,oy+54,1);}
+/* ---------- tab bar detail 1:1 ---------- */
+{const ox=1005,oy=745;tx(ox,oy-44,'DETAIL G · tab bar','vt');tx(ox+190,oy-44,'1:1','dts');
+ rr(ox,oy,390,57,0,'hug');ln(ox,oy+1,ox+390,oy+1,'thin');
+ for(let j=0;j<5;j++){if(j)ln(ox+78*j,oy+1,ox+78*j,oy+57,'thin');xbox(ox+78*j+28,oy+10,22,22);rr(ox+78*j+17,oy+36,44,12,1,'slot')}
+ rr(ox+78*4,oy+1,78,56,0,'slot',{fill:HAT,'fill-opacity':.35});
+ rr(ox,oy+57,390,14,0,'thin',{fill:HAT,'fill-opacity':.5});tx(ox+195,oy+68,'SAFE AREA SA [TBD] · env(safe-area-inset-bottom)','sl',{'text-anchor':'middle'});
+ dimH(ox,ox+78,oy-8,oy,oy,'W_TS = 78');dimV(oy+1,oy+57,ox-10,ox,ox,'H_TAB 56',{side:'l'});dimH(ox+28+78*2,ox+50+78*2,oy+57+26,oy+32,oy+32,'I_TAB',{below:true});
+ dimV(oy+1,oy+10,ox+395,ox+390,ox+390,'S_TI',{side:'r'});
+ tx(ox+78*4+39,oy+54,'CURRENT','dts',{'text-anchor':'middle',style:'font-size:7px'});}
+/* ---------- hit areas strip ---------- */
+{const ox=540,oy=885;tx(ox,oy-18,'DETAIL H · hit areas, drawn at 1:1','vt');
+ const it=[[134.8,44,'TERMINAL BTN'],[90.8,44,'CTA'],[44,44,'ICON'],[52,44,'CHIP'],[78,56,'TAB']];let x=ox;
+ it.forEach(([w,h,l])=>{rr(x,oy,w,h,6,'hug');slotLabel(x,oy,w,h,l);dimV(oy,oy+h,x-6,x,x,String(h),{side:'l',c:'dts'});x+=w+22});
+ dimH(ox,ox+134.8,oy+44+14,oy+44,oy+44,'HUG >= 44',{below:true});}
+/* ---------- notes ---------- */
+notes(540,985,[[1,'TITLE STRIP: 3 DOTS (coral, sand, sage ON SHEET 4) + MONO PATH. H_TB 44 ON TOUCH, 36 ON FINE POINTER.'],[2,'CARDS HUG THEIR CONTENT. GAP S_C. BODY PAD S_CB.'],[3,'TAB BAR FIXED, 5 EQUAL SLOTS, SAFE-AREA PADDED. PAGE BOTTOM PAD S_PB CLEARS IT.'],[4,'EVERY TAP TARGET >= 44 HIGH. TERMINAL BUTTON RETURNS TO #/ AND SETS A FLAG.'],[5,'FILTER CHIPS WRAP IN ROWS OF H_CH.'],[6,'SHEET: SAME DEMOS AS THE TERMINAL, CLOSE BUTTON W_SC. NO ESC NEEDED.'],[7,'DEMO CONTROLS ARE FULL WIDTH SLOTS.'],[8,'LINK ROWS: ICON + LABEL + VALUE, MIN 60 HIGH.'],[9,'DESKTOP: RAIL REPLACES TAB BAR AT >= BP_D.']],2);
+/* ---------- tables ---------- */
+K.setVW([38,70,106,16]);
+{let x=1425,y=88;
+ y=vtab(x,y,'Page and cards',[['S_P','page-pad','16','P'],['W_PG','content-w','390−2·S_P = 358','P'],['S_PB','page-pad-b','96','P'],['H_TOP','top bar','44','P'],['G_TOP','top gap','12','P'],['S_C','card gap','16','P'],['R_C','card radius','8','P'],['B','border','1','P'],['H_TB','title strip','44 (36 fine)','P'],['S_TBX','strip pad-x','12 / 4','P'],['DOT','dot, pitch','10 · 16','P'],['G_TBL','dots->label','10','P'],['S_CB','body pad','16','P'],['S_H','h2 below','10','P'],['BLK','page cursor','.55em × 1em','P']]);
+ y=vtab(x,y,'Filters, rows, links',[['H_CH','chip-h','44','P'],['G_CH','chip gap','8','P'],['H_BTN','button-h','44','P'],['T1','touch min','44','P'],['H_LNK','link row','>=60 (64.2 built)','P'],['G_LNK','link gap','10','P'],['I_LNK','link icon','26','P'],['S_LX','link pad-x','16 · gap 14','P']]);
+ y=vtab(x,y,'Tab bar',[['N_TAB','tabs','5','P'],['H_TAB','bar height','56 + B','P'],['W_TS','slot width','390÷5 = 78','P'],['I_TAB','icon','22','P'],['S_TI','icon top','9','P'],['FS_TL','label size','12 mono','P'],['SA','safe-area','env() [TBD]','[TBD]']]);
+ y=vtab(x,y,'Bottom sheet',[['V_SH','sheet top','12','P'],['W_SH','sheet max-w','720','P'],['R_SH','top radius','12','P'],['H_SHH','sheet header','48','P'],['W_SC','close hit','44','P'],['S_SHB','body pad','14 · 16 · 24+SA','P'],['SCR','scrim','black, .6','P'],['T_SH','slide','.2 s ease-out','P']]);
+ y=vtab(x,y,'Desktop GUI (>= BP_D)',[['BP_D','rail breakpoint','900','P'],['W_RAIL','rail width','92','P'],['S_RT','rail top pad','12','P'],['H_RI','rail item','72','P'],['GUI_W','max width','1160, centred','P'],['PL','pad left','116','P'],['PR','pad right','24','P'],['','card width','1160−116−24 = 1020','P']]);}
+})();
+
+</script>
+<script>
+/* ================= SHEET 3 · SYSTEM ================= */
+(function(){
+const {mk,tx,ln,rr,dimH,dimV,callout,nb,title,gtab,notes,xbox}=K;
+K.begin('sh3',1080);const HAT=K.gH();
+/* (a) icons */
+tx(60,84,'(a) ICON SET · 24 PX GRID · 3:1','vt');
+const names=[['github','GitHub'],['linkedin','LinkedIn'],['mail','mail'],['file','file-text'],['ext','external-link'],['term','terminal'],['flask','flask'],['folder','folder'],['user','user'],['battery','battery']];
+names.forEach(([id,l],i)=>{const x=64+100*(i%5),y=104+118*Math.floor(i/5);const ic=K.ICONS[id];
+ rr(x,y,72,72,0,'thin');rr(x+6,y+6,60,60,0,'slot');
+ const g=mk('g',{transform:'translate('+x+','+y+') scale(3)',style:'color:var(--ink)'});
+ const t=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ g.innerHTML=ic.i;ic.a.split(/\s+(?=[a-z-]+=)/).forEach(p=>{const m=p.match(/([a-z-]+)="([^"]*)"/);if(m)g.setAttribute(m[1],m[2])});
+ g.setAttribute('transform','translate('+x+','+y+') scale(3)');
+ tx(x+36,y+90,l,'dts',{'text-anchor':'middle'});
+ if(i==0){dimH(x,x+72,y-8,y,y,'24');dimH(x+6,x+66,y+72+24,y+66,y+66,'LIVE 20',{below:true,c:'dts'})}});
+/* hit vs drawn */
+{const x=64,y=372;tx(x,y-22,'DETAIL · hit area vs drawn icon · 3:1','vt');
+ rr(x,y,132,132,6,'slot');rr(x+30,y+30,72,72,0,'thin');
+ const ic=K.ICONS.mail;const g=mk('g',{style:'color:var(--ink)'});g.innerHTML=ic.i;ic.a.split(/\s+(?=[a-z-]+=)/).forEach(p=>{const m=p.match(/([a-z-]+)="([^"]*)"/);if(m)g.setAttribute(m[1],m[2])});g.setAttribute('transform','translate('+(x+30)+','+(y+30)+') scale(3)');
+ dimH(x,x+132,y-6,y,y,'T1 HIT = 44');dimH(x+30,x+102,y+132+14,y+102,y+102,'I = 24 DRAWN',{below:true});
+ dimV(y,y+30,x-12,x,x+30,'10',{side:'l'});tx(x+66,y+20,'(T1 − I) ÷ 2','dts',{'text-anchor':'middle'});}
+gtab(250,378,'Icon sizes in use',[116,50,100],['Where','Drawn','Hit'],[['Footer bar','16','44 high'],['Contact block','19.5','36 (44 touch)'],['Window close','16','36 (44 touch)'],['Tab bar','22','78 × 56'],['GUI link row','26','>= 60 high'],['Link row (icon btn)','16','44 × 44']],[1,2]);
+/* (g) phone detection */
+{const x=50,y=585;tx(x,y-8,'(g) PHONE DETECTION RULE','vt');rr(x,y,510,150,4,'thin');
+ ["PHONE = matchMedia('(max-width: 720px)')","      OR matchMedia('(pointer: coarse) and (max-width: 900px)')","load, no hash, PHONE   ->  location.replace('#/gui')","explicit #/ or #/gui   ->  never overridden","GUI  >_ terminal       ->  '#/' + flag (no bounce back)","desktop  ./gui         ->  '#/gui' after 400 ms bar","phone terminal chips   ->  help, ls, cd projects, contact, ./gui","JS off                 ->  GUI stacked + noscript note"].forEach((t,i)=>tx(x+10,y+20+i*16.5,t,'tm',{style:'font-size:10.5px'}))}
+/* notes */
+notes(50,785,[[1,'ICONS: ONE 24 GRID, 2 PX STROKE (GITHUB, LINKEDIN FILLED), ROUND CAPS.'],[2,'ICON COLOUR FOLLOWS TEXT; CORAL ON HOVER / CURRENT.'],[3,'EVERY ICON BUTTON IS >= 44 HIGH AND HAS AN ARIA-LABEL.'],[4,'FOOTER: TEXT LABELS ONLY ON WIDE SCREENS.'],[5,'COMMAND NAMES IN THE WINDOW ARE BUTTONS.'],[6,'ONLY THE DEMO-READY DOT LOOPS. EVERYTHING ELSE RUNS ONCE.'],[7,'REDUCED MOTION: ALL ANIMATION AND TRANSITION OFF, TRAIL HIDDEN.']],4);
+/* (b) */
+let y=gtab(590,98,'(b) COMMAND REFERENCE',[130,262,150],['Command','What it does','Works in'],[
+['help · ?','lists commands','anywhere'],['ls [dir]','name, dot + status word, * featured, [demo]','anywhere'],['cd <dir> · .. · ~','change folder (cd alone = home)','anywhere'],['pwd','prints the path','anywhere'],['cat <file>','about, README, experience, skills, education','~ and in a project'],['peek <name>','fetch-style panel: mark + rows','anywhere; no arg in project'],['try-out <name>','floating demo window, max 3','anywhere; no arg in project'],['contact','icon links + copy email','anywhere'],['whoami','prints the intro card','anywhere'],['cv','prints the CV link','anywhere'],['clear · Ctrl+L','clears output','prompt'],['history · Up Down','numbered past commands','prompt'],['Tab · ->','completes; accepts ghost text','prompt'],['./gui · gui','400 ms bar, then GUI','anywhere'],['sudo hire-me','friendly line + email','anywhere'],['unknown','not-found line + did-you-mean chip','anywhere']],[0]);
+/* (c) */
+y=gtab(590,y+8,'(c) COMMANDS WINDOW CONTENTS BY LOCATION',[108,258,28,48],['Location','Window lists','n','H_CW'],[
+['home (~)','ls · cd projects · cd lab · cd research','8','456'],['','cat about.md · contact · help · ./gui','',''],['projects, lab, research','ls · peek <name> · try-out <name> [demos]','5','343.5'],['','cd .. · contact','',''],['inside a project','peek · try-out · cat README.md · cd ..','4','254'],['a demo is open','adds the Esc / drag note on top','+note','+100'],['collapsed','one pill, "? commands" (W 137)','0','38']],[2,3]);
+/* type scale terminal */
+y=gtab(590,y+8,'(f) TYPE SCALE · TERMINAL (MONO STACK)',[150,86,100,206],['Role','Size / line','Weight','Used for'],[['Terminal body','17 / 25.5','400','output, prompt (16/24 phone)'],['Commands window','14 / 21','400 · cmd 700','window rows'],['Window description','13','400','muted line under a command'],['Footer bar','14 / 21','400','path, hint, icon labels'],['Intro card','16 / 24','400 · name 700','name, role, status'],['Buttons, chips','15','400','intro chips, did-you-mean'],['Demo body','15 / 22.5','400','floating windows'],['Tag','.85em = 14.45','400','stack tags in peek']],[1]);
+/* (d) */
+y=gtab(1160,98,'(d) MOTION',[92,100,76,104,30,88],['Event','Property','Time','Easing','Loop','Reduced'],[
+['cursor move','transform','.10 s','cb(.2,.9,.25,1.05)','no','instant'],['cursor trail','transform, alpha  .35','.19 s','ease-out','no','hidden'],['boot line','typewriter','22 ms/char','linear','no','full text'],['output lines','opacity, y 6','.18 s + 30 ms','ease-out','no','off'],['window open','opacity, scale .98','.12 s','ease-out','no','off'],['GUI page change','opacity, scale .98','.12 s','ease-out','no','off'],['commands hint','border colour','1.6 s, once','ease-out','no','off'],['demo-ready dot','opacity 1, .55, 1','2.4 s','ease-in-out','YES','off'],['umeme marker','left','.20 s','ease-out','no','off'],['hover lift','y −1, border','.12 s','ease','no','off'],['bottom sheet','translateY, scrim','.20 s','ease-out','no','off']],[2,3]);
+/* (e) */
+y=gtab(1160,y+8,'(e) DEMO WINDOWS · TITLE BAR 36, CLOSE 36, BODY PAD 12·14·14',[64,76,340],['Demo','W × H','Controls'],[
+['umeme','480 × 501','slider, on-battery toggle, ruler + marker, decision, 4 quick keys'],['univenv','480 × 474','2 number inputs (40), share slider, 2 bars (30), caption'],['maktaba','480 × 262','search box (40), 3 chips, 12 sample pages, ranked results'],['semi-colon','640 × 398','tree, tabs, code, palette Ctrl+Shift+P, Run cell, repo link']],[1]);
+/* (f) budgets */
+y=gtab(1160,y+8,'(f) PERFORMANCE BUDGET',[170,84,100,130],['Item','Limit','Built','Note'],[['Page (one file)','<= 140 KB','98.7 KB','98,653 B'],['JS (inline)','<= 30 KB','27.7 KB','27,685 B'],['External requests','0','0','system fonts'],['Images, canvas, WebGL','0','0','inline SVG sprite'],['#fff, backdrop-filter','0','0','tokens only'],['Text contrast on #000','>= 7:1','8.4 min','coral lowest']],[1,2]);
+y=gtab(1160,y+8,'TYPE SCALE · GUI',[170,100,214],['Role','Size','Font'],[['Body','17 / 1.6','system-ui (sans)'],['h1','30 (26 phone)','mono, 1.2'],['h2, > prefix','20','mono, coral'],['h3','18','mono'],['Meta, stage row','13','mono'],['Title strip path','14','mono'],['Tab label','12','mono'],['Button','16 bold','mono']],[1]);
+})();
+
+</script>
+<script>
+/* ================= SHEET 4 · COLOUR ================= */
+(function(){
+const {mk,tx,ln,rr,dimH,dimV,callout,nb,title,gtab,notes,xbox}=K;
+K.begin('sh4',960);
+const C={bg:'#000000',surf:'#0E0B09',line:'#2E2620',text:'#E8DFD2',muted:'#B4A698',coral:'#FF7F50',pale:'#FFB199',sand:'#E9C38B',sage:'#8FC9A8'};
+function lum(h){const r=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(c=>c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4));return .2126*r[0]+.7152*r[1]+.0722*r[2]}
+function cr(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+const R=(x,y,w,h,f,s,r)=>rr(x,y,w,h,r||0,'',{fill:f,stroke:s||'none','stroke-width':1});
+const T=(x,y,s,f,sz,w,a)=>tx(x,y,s,'',{fill:f,style:'font:'+(w||400)+' '+sz+'px Consolas,monospace','text-anchor':a||'start'});
+/* ---- T1 colour ---- */
+{const k=.5,ox=60,oy=110,X=v=>ox+v*k,Y=v=>oy+v*k;
+ R(ox,oy,640,400,C.bg,'#111',3);
+ R(X(16),Y(16),130,228,C.surf,C.line,4);R(X(17),Y(17),128,18,C.surf);ln(X(16),Y(53),X(276),Y(53),'thin').setAttribute('style','stroke:'+C.line);
+ T(X(28),Y(38),'commands',C.muted,7);
+ for(let i=0;i<8;i++){const y=59+i*50.5;R(X(25),Y(y+8),(i%3?45:70)*k,5,C.coral);R(X(25),Y(y+30),(100+i*6)*k,4,C.muted)}
+ R(X(235),Y(16.5),36*k,18,C.surf,C.line,3);R(X(243),Y(32),10*k,1.5,C.text);
+ /* prompt */
+ T(X(300),Y(34),'>',C.coral,8.5,700);T(X(300)+9.4,Y(34),'~',C.coral,8.5,700);R(X(337.4),Y(16),9.35*k,25.5*k,C.coral);
+ R(X(300),Y(52),560*k,5,C.muted);R(X(300),Y(78),360*k,5,C.muted);R(X(334),Y(51),22,7,C.coral);R(X(300)+130,Y(77),20,7,C.coral);
+ R(X(300),Y(100.5),528*k,212*k,C.surf,C.line,4);
+ R(X(315),Y(112),130*k,6,C.text);R(X(315),Y(138),100*k,5,C.text);mk('circle',{cx:X(318),cy:Y(165),r:2,fill:C.sage});R(X(326),Y(164),170*k,5,C.text);R(X(315),Y(190),70*k,4,C.muted);
+ [[315,221.5,65.8],[388.8,221.5,90.5],[315,265.5,116.7],[439.7,265.5,188.7],[636.4,265.5,83.7]].forEach(([x,y,w])=>{R(X(x),Y(y),w*k,36*k,C.bg,C.line,3);R(X(x)+6,Y(y)+7,w*k-14,4,C.coral)});
+ R(X(0),Y(748),1280*k,52*k,C.surf);ln(X(0),Y(748),X(1280),Y(748),'thin').setAttribute('style','stroke:'+C.line);
+ T(X(16),Y(778),'~',C.coral,7);T(X(16)+7,Y(778),'shell',C.sage,6);R(X(236),Y(770),200*k,4,C.muted);
+ [[888.8,86.3,C.text],[975.1,101.7,C.text],[1076.8,78.6,C.text],[1155.4,55.5,C.coral],[1210.9,63.1,C.text]].forEach(([x,w,c])=>{R(X(x)+4,Y(766),8,8,c);R(X(x)+16,Y(769),w*k-24,3,c)});
+ title(ox+320,oy+448,'T1 · terminal at boot, real tokens','Scale 0.5:1');}
+/* ---- G1 colour ---- */
+{const k=.5,ox=765,oy=110,X=v=>ox+v*k,Y=v=>oy+v*k;
+ R(ox,oy,195,422,C.bg,'#111',6);
+ R(X(239.2),Y(16),134.8*k,44*k,C.bg,C.coral,4);R(X(250),Y(34),70,4,C.coral);R(X(16),Y(30),20,3,C.muted);
+ const card=(y,h)=>{R(X(16),Y(y),358*k,h*k,C.surf,C.line,4);ln(X(17),Y(y+45),X(373),Y(y+45),'thin').setAttribute('style','stroke:'+C.line);[C.coral,C.sand,C.sage].forEach((c,j)=>mk('circle',{cx:X(34+16*j),cy:Y(y+23),r:2.5,fill:c}));R(X(81),Y(y+20),60,3,C.muted)};
+ card(72,399.8);R(X(33),Y(133),230*k,12,C.text);R(X(310.6),Y(133),14.3*k,13,C.coral);R(X(33),Y(180),250*k,4,C.pale);R(X(33),Y(196),200*k,4,C.pale);
+ [250,262,274,286].forEach((y,i)=>R(X(33),Y(y),(i==3?160:320)*k,3,C.text));R(X(33),Y(352),150*k,5,C.text);
+ card(487.8,344.2);R(X(33),Y(548),130*k,6,C.coral);R(X(33),Y(592),210*k,5,C.text);
+ [0,1,2,3].forEach(j=>{mk('circle',{cx:X(36+j*76),cy:Y(633),r:2,fill:j<3?C.sage:'none',stroke:j<3?'none':C.muted})});
+ R(X(33),Y(716.9),196.3*k,44*k,C.coral,C.coral,4);R(X(48),Y(735),120*k,4,'#000000');R(X(33),Y(770.9),187.5*k,44*k,C.bg,C.coral,4);R(X(48),Y(789),110*k,4,C.coral);
+ R(X(0),Y(787),390*k,57*k,C.surf);ln(X(0),Y(787),X(390),Y(787),'thin').setAttribute('style','stroke:'+C.line);
+ for(let j=0;j<5;j++){const c=j==0?C.coral:C.muted;R(X(78*j+28),Y(797),11,11,'none',c,2);R(X(78*j+17),Y(824),44*k,3,c)}
+ title(ox+98,oy+448,'G1 · phone home','Scale 0.5:1');}
+/* ---- prompt piece by piece ---- */
+{const x=70,y=640;tx(x,y-44,'PROMPT, PIECE BY PIECE · 3:1 · ui-monospace stack','vt');
+ const sz=36,cw=sz*.55;
+ T(x,y,'>',C.coral,sz,700);T(x+cw*2,y,'(main)',C.pale,sz,400);T(x+cw*8,y,'univenv',C.coral,sz,700);
+ R(x+cw*16,y-sz*.78,cw,sz*1.05,C.coral);
+ const lab=(cx,t,c,y2)=>{ln(cx,y+8,cx,y2-14,'lead');tx(cx,y2,t,'dts',{'text-anchor':'middle'});tx(cx,y2+12,c,'dm',{'text-anchor':'middle'})};
+ lab(x+cw*.5,'">" BOLD',C.coral,y+36);lab(x+cw*5,'(branch) REGULAR',C.pale,y+36+30);lab(x+cw*11.5,'DIR BOLD',C.coral,y+36);lab(x+cw*16.5,'CURSOR BLOCK · TEXT #000000',C.coral,y+36+30);
+ tx(x+cw*17+70,y-6,'GRAMMAR: > SP (branch) DIR SP','dts');}
+/* ---- swatches ---- */
+{const x=70,y=800;tx(x,y-14,'SWATCHES','vt');
+ [['bg',C.bg],['surf',C.surf],['line',C.line],['text',C.text],['muted',C.muted],['coral',C.coral],['pale',C.pale],['sand',C.sand],['sage',C.sage]].forEach(([n,h],i)=>{const xx=x+i*70;R(xx,y,64,64,h,'#111',3);tx(xx+32,y+78,n,'dts',{'text-anchor':'middle'});tx(xx+32,y+90,h,'dm',{'text-anchor':'middle',style:'font-size:9.5px'})});}
+/* ---- roles table ---- */
+{const rows=[['bg',C.bg,'page background, terminal and GUI',null,null],['surf',C.surf,'windows, cards, footer, sheet',null,null],['line',C.line,'1px borders, dividers',C.line,'line'],['text',C.text,'body text, values',C.text],['muted',C.muted,'comments, hints, descriptions',C.muted],['coral',C.coral,'prompt, cursor, links, markers, focus ring',C.coral],['pale',C.pale,'(branch), tagline',C.pale],['sand',C.sand,'file names in ls, in-progress status',C.sand],['sage',C.sage,'success, demo ready, mode word',C.sage]];
+ const out=[];rows.forEach(([n,h,role,fg,kind])=>{if(n=='bg'||n=='surf'){out.push([n,h,role,'–','–','background']);return}
+  const a=cr(fg,C.bg),b=cr(fg,C.surf);let v=a>=7&&b>=7?'OK >= 7:1 body':'FLAG < 7:1';if(kind=='line')v='FLAG: < 3:1, decoration only';out.push([n,h,role,a.toFixed(2),b.toFixed(2),v])});
+ const bc=cr('#000000',C.coral);out.push(['#000 on coral','#000000 / '+C.coral,'cursor glyph, selection, primary button text',bc.toFixed(2),'–',bc>=7?'OK >= 7:1':'FLAG']);
+ tx(1000,98,'COLOUR ROLES · CONTRAST COMPUTED (WCAG RELATIVE LUMINANCE)','vt');
+ gtab(1000,112,'',[80,96,222,50,62,150],['Token','Hex','Role','vs bg','vs surf','Verdict'],out,[1,3,4]);
+ const st=[['Completed · Live · Released · Running · Trained','sage','dot + word'],['In progress · In development · Hackathon','sand','dot + word'],['Internship · Gallery · Course · Competition','muted','dot + word'],['Demo ready (pulses .55 to 1)','sage','dot + word'],['Open to roles (intro card)','sage','dot + text']];
+ gtab(1000,372,'STATUS = COLOUR + WORD, NEVER COLOUR ALONE',[290,70,100],['Status words','Colour','Marker'],st,[]);
+ notes(1000,520,[[1,'ALL TEXT TOKENS >= 7:1 ON #000 AND ON THE WINDOW SURFACE; LOWEST IS CORAL ON SURFACE.'],[2,'THE 1 PX LINE TOKEN IS < 3:1: IT IS A DIVIDER ONLY, NEVER THE ONLY CUE.'],[3,'NO #fff ANYWHERE; TEXT IS #E8DFD2. NO NEON, NO GLOW, NO BACKDROP-FILTER.'],[4,'SELECTION AND CURSOR: BLACK TEXT ON CORAL.'],[5,'FOCUS RING: 2 PX CORAL, 2 PX OFFSET.'],[6,'SHEETS 1 TO 3 ARE MONOCHROME; THIS SHEET ONLY CARRIES COLOUR.']],5);}
+})();
+
+</script>
+</body></html>

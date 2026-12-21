@@ -21,6 +21,10 @@ links:
   - label: "crates.io"
     url: "https://crates.io/crates/umeme"
 order: 3.6
+outcome: "published on crates.io, learns the real drain rate"
+lab: true
+stage: 4
+demo: "umeme"
 visible: true
 ---
 

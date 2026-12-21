@@ -1,12 +1,6 @@
-
 node_modules/
-.next/
 out/
 coverage/
 .DS_Store
 *.log
 .env*
-bun.lock
-bun.lockb
-# univenv keeps its own pnpm lockfile locally; the repo uses package-lock.json (npm)
-pnpm-lock.yaml

@@ -22,6 +22,7 @@ links:
   - label: "Code"
     url: "https://github.com/coleRodneyMigisha/study-room-frontend"
 order: 2.5
+outcome: "live site with lessons, labs and mock exams"
 visible: true
 ---
 

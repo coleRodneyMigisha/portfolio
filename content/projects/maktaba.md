@@ -19,7 +19,10 @@ links:
   - label: "Code"
     url: "https://github.com/coleRodneyMigisha/maktaba"
 order: 16
-visible: false
+lab: true
+stage: 4
+demo: "maktaba"
+visible: true
 ---
 
 ## Why
