@@ -10,12 +10,13 @@ export function copyPyodide(dest) {
   if (!fs.existsSync(from)) throw new Error('pyodide is not installed: run pnpm install first');
   fs.mkdirSync(dest, { recursive: true });
   const sizes = {};
-  let total = 0;
+  let all = 0;
   for (const f of FILES) {
     fs.copyFileSync(path.join(from, f), path.join(dest, f));
     const n = fs.statSync(path.join(dest, f)).size;
-    total += n;
-    if (!f.endsWith('.js')) sizes[f] = n; // the worker reports progress for the large binary files
+    all += n;
+    if (!f.endsWith('.js')) sizes[f] = n; // the worker reports progress for the files it fetches
   }
-  return { total, sizes };
+  // total = what the progress bar counts (fetched files); all = everything in out/py/
+  return { total: Object.values(sizes).reduce((a, b) => a + b, 0), all, sizes };
 }

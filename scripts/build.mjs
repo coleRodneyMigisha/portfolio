@@ -101,4 +101,4 @@ write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="htt
 const kb = (n) => (n / 1024).toFixed(1) + ' KB';
 console.log(`built ${sitemap.length} pages in ${Date.now() - t0} ms`);
 console.log(`index.html ${kb(fs.statSync(path.join(OUT, 'index.html')).size)}, client code ${kb(codeOnly.length)} minified, css ${kb(css.length)}`);
-console.log(`pyodide ${kb(py.total)} in out/py/`);
+console.log(`pyodide ${kb(py.all)} in out/py/ (${kb(py.total)} fetched at load)`);

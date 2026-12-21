@@ -12,7 +12,7 @@ function makeWorker(source) {
 
 DEMOS['semi-colon'] = (el) => {
   el.append(tmpl('semi-colon'));
-  const starters = DATA.starters, mb = (DATA.pyBytes / 1048576).toFixed(0);
+  const starters = DATA.starters, mb = Math.round(DATA.pyBytes / 1048576);
   const files = { python: starters.python.map((s) => s.code), javascript: starters.javascript.map((s) => s.code) };
   const ui = {
     seg: $$('.seg button', el), list: $('.files', el), fn: $('.fn', el), run: $('.runb', el), stop: $('.stopb', el),
@@ -28,7 +28,7 @@ DEMOS['semi-colon'] = (el) => {
     const s = document.createElement('span');
     s.className = kind === 'err' ? 'e' : kind === 'note' ? 'n' : '';
     lines++;
-    s.textContent = lines === MAX_LINES ? 'Output limit reached, the rest is hidden.\n' : text + '\n';
+    s.textContent = lines === MAX_LINES ? 'Output limit reached, the rest is hidden.\n' : text.replace(/\n+$/, '') + '\n';
     ui.out.appendChild(s);
     ui.out.scrollTop = ui.out.scrollHeight;
   };
@@ -84,6 +84,8 @@ DEMOS['semi-colon'] = (el) => {
 
   function run() {
     if (!finished || ui.run.disabled) return;
+    clearTimeout(runTimer);
+    if (runWorker && runWorker !== py) runWorker.terminate(); // a finished run may still hold timers
     clearOut(); finished = false;
     const src = ui.ta.value;
     if (lang === 'python') {
