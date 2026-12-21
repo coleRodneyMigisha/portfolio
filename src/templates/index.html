@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+{{head}}
+<script>(function(){var d=document.documentElement,h=location.hash,m=matchMedia;d.className='js';if(!h&&(m('(max-width: 720px)').matches||m('(pointer: coarse) and (max-width: 900px)').matches)){location.replace('#/gui');h='#/gui'}if(h.indexOf('#/gui')===0)d.className='js gui'})()</script>
+<style>{{css}}</style>
+</head>
+<body>
+{{sprite}}
+<div id="term">
+ <div id="scroll">
+  <div id="col" class="cwo">
+   <div id="log" role="log" aria-live="polite" aria-label="terminal output"><div id="out"></div></div>
+   <div id="pl"><span id="pp"><b class="co">&gt;</b> <b class="co">~</b> </span><span id="disp"></span><span class="trail" id="trail" style="transform:translate(4ch,0)"></span><span class="cur" id="cur" style="transform:translate(4ch,0)"></span><input id="inp" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="terminal command line"></div>
+   <div id="boot">{{boot}}</div>
+  </div>
+ </div>
+ <aside id="cw" role="complementary" aria-label="commands"><div id="cwh"><span id="cwt">commands</span><button id="cwb" type="button" aria-label="Collapse commands" aria-expanded="true"><svg class="ic"><use href="#i-min"/></svg></button></div><div id="cwl"></div></aside>
+ <script>if(innerWidth<1100){document.getElementById('cw').className='col';document.getElementById('col').className='cwc'}</script>
+ <div id="wins"></div>
+ <div id="chips" aria-label="quick commands"><button type="button" data-c="help">help</button><button type="button" data-c="ls">ls</button><button type="button" data-c="cd projects">cd projects</button><button type="button" data-c="contact">contact</button><button type="button" data-c="./gui">./gui</button></div>
+ <footer id="foot"><span class="l"><span id="fpath" class="co">~</span> <span class="mode" id="fmode">shell</span> <span class="up">updated {{built}}</span><span class="up" id="hb" hidden></span></span><span class="m">? help &nbsp; tab complete &nbsp; esc close</span>
+  <nav id="fl" aria-label="my links">{{footerLinks}}<a class="ico" href="#/gui" aria-label="GUI version"><svg class="ic"><use href="#i-gui"/></svg><span class="lb">GUI</span></a></nav></footer>
+</div>
+
+<main id="gui">
+<noscript><p class="ns">JavaScript is off, so you are seeing the plain website, every page stacked. The terminal and the demos need JavaScript.</p></noscript>
+<div class="gh2"><span>~</span><a class="btn o js-only" id="toterm" href="#/" style="min-height:44px"><svg class="ic"><use href="#i-term"/></svg>terminal</a></div>
+{{pages}}
+<section class="page" id="g-proj"></section>
+<nav class="tabbar" id="tabbar" aria-label="sections">
+ <a href="#/gui" data-t="home"><svg class="ic"><use href="#i-home"/></svg>Home</a>
+ <a href="#/gui/work" data-t="work"><svg class="ic"><use href="#i-folder"/></svg>Work</a>
+ <a href="#/gui/lab" data-t="lab"><svg class="ic"><use href="#i-flask"/></svg>Lab</a>
+ <a href="#/gui/about" data-t="about"><svg class="ic"><use href="#i-user"/></svg>About</a>
+ <a href="#/gui/contact" data-t="contact"><svg class="ic"><use href="#i-mail"/></svg>Contact</a>
+</nav>
+{{templates}}
+<div id="sb"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="demo"><div class="ct"><i></i><i></i><i></i><span id="sheett">demo</span><button id="sheetx" type="button" aria-label="Close demo"><svg class="ic"><use href="#i-x"/></svg></button></div><div id="sheetb"></div></div>
+</main>
+<script>{{js}}</script>
+</body>
+</html>
