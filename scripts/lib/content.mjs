@@ -102,7 +102,6 @@ export function loadContent() {
   const readJson = (n) => JSON.parse(fs.readFileSync(path.join(ROOT, 'content', n), 'utf8'));
   const site = readJson('site.json');
   const profile = readJson('profile.json');
-  const stack = readJson('stack.json');
   const about = matter(fs.readFileSync(path.join(ROOT, 'content', 'about.md'), 'utf8')).content.trim()
     .replaceAll('{age}', String(getAge()));
   const projects = readWork('projects', 'project');
@@ -115,5 +114,5 @@ export function loadContent() {
   for (const k of ['name', 'email', 'github', 'linkedin', 'cv']) str(site[k], 'content/site.json', k);
   const edu = profile.education?.[0];
   if (!edu?.cgpa || !edu?.cgpaAsOf) throw new Error('[content] content/profile.json: education[0] needs cgpa and cgpaAsOf');
-  return { site, profile, stack, about, projects, research };
+  return { site, profile, about, projects, research };
 }

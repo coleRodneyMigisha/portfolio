@@ -8,7 +8,6 @@ Everything the site shows lives here. Edit a file, run `pnpm run build`, then `p
 | `about.md` | `cat about.md` and the GUI About page. `{age}` becomes the current age (changes each 27 May, at the next build) |
 | `profile.json` | Experience, achievements, skills, education and the CGPA |
 | `site.json` | Name, tagline, email and the profile links |
-| `stack.json`, `heaven-words.json` | Not used by the terminal site yet |
 
 Files starting with `_` are ignored. The build stops with the file and field name if something is wrong.
 

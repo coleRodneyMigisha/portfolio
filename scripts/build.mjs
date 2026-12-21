@@ -70,7 +70,7 @@ write('index.html', fill(src('templates', 'index.html'), {
   head: head({ title: R.esc(homeTitle), description: R.esc(c.profile.description), url: SITE_URL + '/', jsonld: R.safeJson(person) }),
   css, sprite, built,
   boot: R.bootHtml(c, demoSlugs[0]), footerLinks, pages,
-  templates: `<template id="t-help">${R.helpHtml(demoSlugs)}</template><template id="t-intro">${R.introCard(c, demoSlugs[0])}</template>` + R.demoTemplates(Math.round(py.total / 1048576), repo, demoSlugs),
+  templates: `<template id="t-help">${R.helpHtml(demoSlugs)}</template><template id="t-intro">${R.introCard(c, demoSlugs[0])}</template>` + R.demoTemplates(repo, demoSlugs),
   js,
 }));
 sitemap.push({ url: '/', date: built });

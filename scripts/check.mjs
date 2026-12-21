@@ -34,11 +34,12 @@ const exists = (p) => {
   return fs.existsSync(f) && (fs.statSync(f).isFile() || fs.existsSync(path.join(f, 'index.html')));
 };
 for (const f of htmlFiles) {
-  const rel = path.relative(OUT, f), html = fs.readFileSync(f, 'utf8');
+  const rel = path.relative(OUT, f), raw = fs.readFileSync(f, 'utf8');
+  const html = raw.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '<script></script>'); // markup only, not JS strings
   const isWork = /^(work|research)\//.test(rel);
   if (isWork) {
     for (const re of [/<title>[^<]+<\/title>/, /<meta name="description" content="[^"]+"/, /<link rel="canonical" href="https:\/\/[^"]+"/, /<meta property="og:title"/, /<meta name="twitter:card"/, /application\/ld\+json/]) {
-      if (!re.test(html)) fail(`${rel}: missing ${re}`);
+      if (!re.test(raw)) fail(`${rel}: missing ${re}`);
     }
   }
   for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {

@@ -6,10 +6,13 @@ I'm a computer science student at Uganda Christian University, and this site is 
 
 ## What it does
 
-- **Shows my work.** Research and projects drift across the page in two bands. Click a card for a quick look, or open the full story.
-- **Stays alive.** A cloud of characters from my tech stack floats behind my name, and the background drifts slowly behind everything. On a laptop, the cloud moves out of the way of your cursor.
+- **Opens as a terminal.** Type `ls`, `cd projects`, `peek umeme` or `try-out semi-colon`, with Tab completion, history and a floating command window. It follows my own zsh and Ghostty setup.
+- **Has a normal website too.** Run `./gui` (phones open it automatically) for cards, a bottom tab bar and demo sheets. With JavaScript off you get the same content stacked on one page.
+- **Runs code in the browser.** The semi-colon demo is a small editor that runs JavaScript in a sandboxed Web Worker and Python through Pyodide, hosted on this site and loaded only when you ask for it. Both stop after five seconds.
 - **Has a real pulse.** The heartbeat line in the footer comes from an automated pipeline, not a hard-coded value. More on that below.
-- **Works for everyone.** It has dark and light modes, works from phone to desktop, can be used with a keyboard, and goes still for anyone who prefers reduced motion.
+- **Works for everyone.** Pure black with system fonts, keyboard friendly, 44 px touch targets, and everything stops moving for anyone who prefers reduced motion.
+
+The design came out of a study of other portfolio sites, kept in `redesign/` (six drawings, the chosen one is `06-terminal-first`, and the research behind it).
 
 ## How the heartbeat works
 
@@ -24,12 +27,16 @@ If the data is missing or more than 24 hours old, the line hides itself. No secr
 
 | Part | What I used |
 |---|---|
-| Framework | Next.js 15 with TypeScript, exported as a static site |
-| Styling | Plain CSS with variables, in `app/globals.css` |
-| Content | Markdown and JSON files in `content/` |
-| Animation | CSS, plus Canvas 2D for the character cloud |
+| Generator | `scripts/build.mjs`, plain Node with no framework; writes everything to `out/` |
+| Pages | `index.html` (terminal and GUI together), one page per project at `/work/<slug>/`, one per paper at `/research/<slug>/`, `404.html`, `sitemap.xml`, `robots.txt` |
+| Client | `src/app.js` (terminal, windows, GUI), `src/demos.js`, `src/editor.js`, `src/workers/`; about 35 KB minified |
+| Styling | `src/styles.css`, plain CSS with variables, system fonts only |
+| Content | Markdown and JSON in `content/` (fields explained in `content/README.md`) |
+| Python | Pyodide, copied from the npm package into `out/py/` at build time (about 12 MB, fetched only on request) |
+| Dev dependencies | `gray-matter`, `marked`, `pyodide` |
+| Safety | A Content-Security-Policy in `public/_headers`; visitor code runs in workers with no DOM or network |
 | Automation | GitHub Actions |
-| Hosting | Cloudflare Pages, which rebuilds on every push to `main` |
+| Hosting | Cloudflare Pages, which serves `out/` and rebuilds on every push to `main` |
 
 There's no server, database or API key anywhere in this project.
 
@@ -38,30 +45,25 @@ I design the system and make the calls. AI tools wrote first drafts of much of t
 ## Where things live
 
 ```text
-app/            Pages, metadata and all the styles
-components/     The cloud, bands, footer and other pieces
-content/        Everything you read on the site
-lib/            Loads and checks the content
-public/         Images, CV and icons
+content/        Everything you read on the site, and its README
+src/            The page shell, client scripts, styles, workers and starter scripts
+scripts/        build.mjs (the generator) and check.mjs (validation)
+public/         Images, CV, icons and _headers
+redesign/       The design study and the six drawings
 .github/        The heartbeat workflow
 ```
 
 ## Running it yourself
 
-You'll need Node.js 20 or newer.
+You'll need Node.js 20 or newer and pnpm.
 
 ```sh
-npm ci
-npm run dev
+pnpm install
+pnpm run build     # writes the site to out/
+pnpm run check     # content, links, sizes, hidden entries (no browser needed)
 ```
 
-Then open <http://localhost:3000>. To make the production build, which ends up in `out/`, run:
-
-```sh
-npm run build
-```
-
-This project uses npm only, so please don't add a `bun.lock` file. Cloudflare will try to use it and the build will fail.
+To look at it locally, serve `out/` with any static server, for example `python3 -m http.server 8000` inside `out/`, then open <http://localhost:8000>. Note that Cloudflare's `_headers` file only applies on Cloudflare.
 
 ## Adding new work
 
@@ -69,11 +71,9 @@ No code needed:
 
 1. Copy `content/projects/_template.md` or `content/research/_template.md` to a new file. Files starting with `_` are ignored.
 2. Fill in the details at the top and write the story below them.
-3. Push to `main`.
+3. Run `pnpm run build && pnpm run check`, then push to `main`.
 
-The card, window and page build themselves. `level: "full"` gives an item its own page at `/work/your-slug`, and `level: "short"` keeps it in a window. The build checks every field and tells you which file to fix if something is missing.
-
-To change the site's profile details, edit `content/site.json`. Leave a field empty to hide it. `taglineLinkText` and `taglineLinkUrl` turn a word in the tagline into a link. In `content/about.md`, `{age}` shows the current age, which changes each 27 May. Tools live in `content/stack.json`. The words typed out in the footer live in `content/heaven-words.json`.
+The terminal folder, the GUI card and the page at `/work/your-slug/` build themselves. `lab: true` with a `stage` puts it in the lab, and `outcome` adds a line of proof. The build checks every field and tells you which file to fix if something is missing. To update the CGPA or experience, edit `content/profile.json`. The last-updated date is the date of the build.
 
 ## License and reuse
 
