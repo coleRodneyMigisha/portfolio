@@ -18,6 +18,8 @@ image: "/images/umeme.jpg"
 links:
   - label: "Code"
     url: "https://github.com/coleRodneyMigisha/umeme"
+  - label: "crates.io"
+    url: "https://crates.io/crates/umeme"
 order: 3.6
 visible: true
 ---
@@ -35,4 +37,4 @@ The decision of what to do at each level is one pure function, so every case is 
 
 ## Where it stands
 
-I use it every day. The kernel module is operational but optional and stays in C, because the Rust support in my distribution's kernel isn't usable for out-of-tree modules yet.
+I use it every day, and anyone can install it with `cargo install umeme` (it is published on crates.io). The kernel module is operational but optional and stays in C, because the Rust support in my distribution's kernel isn't usable for out-of-tree modules yet.
