@@ -34,7 +34,7 @@ If the data is missing or more than 24 hours old, the line hides itself. No secr
 | Content | Markdown and JSON in `content/` (fields explained in `content/README.md`) |
 | Python | Pyodide, copied from the npm package into `out/py/` at build time (about 12 MB, fetched only on request) |
 | Dev dependencies | `gray-matter`, `marked`, `pyodide` |
-| Safety | A Content-Security-Policy in `public/_headers`; visitor code runs in workers with no DOM or network |
+| Safety | A Content-Security-Policy in `public/_headers`; visitor code runs in workers with no DOM or network, and its output is limited; no other site can frame the page |
 | Automation | GitHub Actions |
 | Hosting | Cloudflare Pages, which serves `out/` and rebuilds on every push to `main` |
 
@@ -59,7 +59,7 @@ You'll need Node.js 20 or newer and pnpm.
 ```sh
 pnpm install
 pnpm run build     # writes the site to out/
-pnpm run check     # content, links, sizes, hidden entries (no browser needed)
+pnpm run check     # content, links, sizes, hidden entries, hostile input (no browser needed)
 ```
 
 To look at it locally, serve `out/` with any static server, for example `python3 -m http.server 8000` inside `out/`, then open <http://localhost:8000>. Note that Cloudflare's `_headers` file only applies on Cloudflare.

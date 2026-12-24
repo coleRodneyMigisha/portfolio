@@ -83,6 +83,7 @@ function readWork(dir, kind) {
       demo: str(d.demo ?? '', rel, 'demo', { empty: true }),
       body: content.trim(),
     };
+    item.links.forEach((l, i) => { if (!/^(https?:\/\/|\/(?!\/))/.test(l.url)) fail(rel, `links[${i}].url`, 'must start with https:// or /'); });
     if (Number.isNaN(item.order)) fail(rel, 'order', 'must be a number');
     if (item.lab && ![1, 2, 3, 4].includes(item.stage)) fail(rel, 'stage', 'must be 1 to 4 when lab is true');
     if (item.demo && !DEMOS.includes(item.demo)) fail(rel, 'demo', `must be one of ${DEMOS.join(', ')}`);

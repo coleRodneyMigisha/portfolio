@@ -65,9 +65,9 @@ const words = (s) => (s.toLowerCase().match(/[a-z0-9]+/g) || []).map(stem);
 let index;
 function search(q) {
   if (!index) {
-    const df = {};
+    const df = Object.create(null);
     const docs = PAGES.map((d) => {
-      const ws = words(d[0] + ' ' + d[2]), tf = {};
+      const ws = words(d[0] + ' ' + d[2]), tf = Object.create(null);
       ws.forEach((w) => { tf[w] = (tf[w] || 0) + 1; });
       Object.keys(tf).forEach((w) => { df[w] = (df[w] || 0) + 1; });
       return { d, tf, n: ws.length };

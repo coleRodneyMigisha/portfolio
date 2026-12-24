@@ -3,6 +3,9 @@
 const post = self.postMessage.bind(self);
 const realFetch = self.fetch.bind(self);
 let sizes = {}, total = 1, got = 0, py;
+// The page shows 400 lines: sending more, or very long ones, only freezes or crashes the tab.
+let sent = 0;
+const send = (t, s) => { if (sent++ < 400) post({ t, s: s.slice(0, 4000) }); };
 // Wrap fetch so the big files report progress while Pyodide loads them.
 self.fetch = async (u, o) => {
   const r = await realFetch(u, o);
@@ -38,8 +41,8 @@ self.onmessage = async (e) => {
       total = Object.values(sizes).reduce((a, b) => a + b, 0);
       importScripts(m.base + 'pyodide.js');
       py = await loadPyodide({ indexURL: m.base });
-      py.setStdout({ batched: (s) => post({ t: 'out', s }) });
-      py.setStderr({ batched: (s) => post({ t: 'err', s }) });
+      py.setStdout({ batched: (s) => send('out', s) });
+      py.setStderr({ batched: (s) => send('err', s) });
       py.runPython(SETUP);
       ['fetch', 'XMLHttpRequest', 'WebSocket', 'importScripts'].forEach((n) => {
         try { self[n] = () => { throw new Error(n + ' is blocked in this sandbox'); }; } catch (err) { /* read-only */ }
@@ -49,10 +52,11 @@ self.onmessage = async (e) => {
       post({ t: 'fail', s: String(err && err.message ? err.message : err) });
     }
   } else if (m.t === 'run') {
+    sent = 0;
     try {
       py.runPython(m.code, { globals: py.toPy({ __name__: '__main__' }) });
     } catch (err) {
-      post({ t: 'err', s: tidy(err.message) });
+      send('err', tidy(err.message));
     }
     post({ t: 'done' });
   }

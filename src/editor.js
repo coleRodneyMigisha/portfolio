@@ -1,7 +1,7 @@
 // semi-colon demo: a small real editor. JavaScript runs in a Blob worker, Python in Pyodide
 // (self-hosted in /py/, loaded only after the visitor asks). Both stop after 5 seconds.
 const RUN_LIMIT_MS = 5000;
-const MAX_LINES = 400;
+const MAX_LINES = 400; // the workers stop sending after this many too
 
 function makeWorker(source) {
   const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
@@ -19,18 +19,19 @@ DEMOS['semi-colon'] = (el) => {
     load: $('.pyload', el), loadBtn: $('.pyb', el), cancel: $('.pyc', el), msg: $('.pym', el),
     ta: $('textarea', el), gut: $('.gut', el), out: $('.oup', el),
   };
-  let lang = 'python', idx = 0, runWorker = null, runTimer = 0, finished = true, lines = 0;
+  let lang = 'python', idx = 0, runWorker = null, runTimer = 0, finished = true, lines = 0, scrolling = 0;
   let py = null, pyState = 'idle'; // idle | loading | ready
   ui.loadBtn.textContent = `Load Python (about ${mb} MB)`;
 
-  const put = (kind, text) => {
+  const put = (kind, text = '') => {
     if (lines >= MAX_LINES) return;
     const s = document.createElement('span');
     s.className = kind === 'err' ? 'e' : kind === 'note' ? 'n' : '';
     lines++;
-    s.textContent = lines === MAX_LINES ? 'Output limit reached, the rest is hidden.\n' : text.replace(/\n+$/, '') + '\n';
+    s.textContent = lines === MAX_LINES ? 'Output limit reached, the rest is hidden.\n' : String(text).slice(0, 4000).replace(/\n+$/, '') + '\n';
     ui.out.appendChild(s);
-    ui.out.scrollTop = ui.out.scrollHeight;
+    // once per frame: measuring after every line froze the page on a script that prints a lot
+    if (!scrolling) scrolling = requestAnimationFrame(() => { scrolling = 0; ui.out.scrollTop = ui.out.scrollHeight; });
   };
   const clearOut = () => { ui.out.textContent = ''; lines = 0; };
   const refreshGutter = () => {
@@ -94,7 +95,7 @@ DEMOS['semi-colon'] = (el) => {
     } else {
       runWorker = makeWorker(DATA.workers.js);
       runWorker.onmessage = (e) => {
-        const m = e.data;
+        const m = e.data || {}; // the script can post anything
         if (m.t === 'done') { finished = true; syncButtons(); } // late timers may still print until the limit
         else put(m.t, m.s);
       };

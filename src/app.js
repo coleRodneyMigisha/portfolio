@@ -13,17 +13,20 @@ const STAGES = ['Idea', 'Building', 'Demo ready', 'Shipped'];
 
 // ---- content model ----
 const norm = (s) => String(s).toLowerCase().replace(/_/g, '-').replace(/\/+$/, '');
-const bySlug = Object.fromEntries(items.map((i) => [i.slug, i]));
+// Looked up with names from the visitor or the link, so no inherited keys such as "constructor".
+const table = (o) => Object.assign(Object.create(null), o);
+const bySlug = table(Object.fromEntries(items.map((i) => [i.slug, i])));
 const find = (name) => bySlug[norm(String(name).split('/').filter(Boolean).pop() || '')];
 const demoSlugs = items.filter((i) => i.demo).map((i) => i.slug);
 const team = (i) => !!i.team, starred = (i) => i.stars > 0;
 const rank = (i) => 2 * team(i) + starred(i);
 const sorted = (list) => [...list].sort((a, b) => rank(b) - rank(a) || a.slug.localeCompare(b.slug));
-const dirs = {
+const dirs = table({
   projects: sorted(items.filter((i) => i.kind === 'project')),
   lab: sorted(items.filter((i) => i.lab)),
   research: sorted(items.filter((i) => i.kind === 'research')),
-};
+});
+const decode = (s) => { try { return decodeURIComponent(s); } catch (e) { return s; } };
 const statusClass = (s) =>
   /^(Live|Running|Released|Completed|Trained|Live demo|Presented|Demo ready|Shipped)$/.test(s) ? 'ok'
   : /progress|development|prototype|building|preparation/i.test(s) ? 'wip' : 'mut';
@@ -569,7 +572,7 @@ function route() {
   const m = /^#(peek|try-out|try|cd)\/(.+)$/.exec(h);
   if (m) {
     history.replaceState(null, '', location.pathname + location.search + '#/');
-    pending = (m[1] === 'try' ? 'try-out' : m[1]) + ' ' + decodeURIComponent(m[2]);
+    pending = (m[1] === 'try' ? 'try-out' : m[1]) + ' ' + decode(m[2]);
     setTimeout(() => { run(pending); pending = null; }, 0);
   }
   renderCW();

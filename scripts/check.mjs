@@ -1,6 +1,7 @@
 // Validates content and the built site without a browser. Run after `pnpm run build`.
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import matter from 'gray-matter';
 import { ROOT, SITE_URL, loadContent } from './lib/content.mjs';
 import { minifyJs } from './lib/minify.mjs';
@@ -25,6 +26,7 @@ for (const f of ['index.html', '404.html', 'sitemap.xml', 'robots.txt', '_header
 }
 const headers = fs.existsSync(path.join(OUT, '_headers')) ? fs.readFileSync(path.join(OUT, '_headers'), 'utf8') : '';
 if (!/Content-Security-Policy:.*default-src 'self'/.test(headers) || !/X-Content-Type-Options: nosniff/.test(headers)) fail('_headers lacks the CSP or nosniff');
+if (!/frame-ancestors 'none'/.test(headers)) fail('_headers lets other sites frame the page');
 
 // 3. pages: head tags, links, colours
 const htmlFiles = walk(OUT).filter((f) => f.endsWith('.html'));
@@ -105,6 +107,19 @@ ok('sitemap matches the pages');
 // 8. images in public/images are used by some content file (hidden entries count)
 const allContent = ['projects', 'research'].flatMap((d) => fs.readdirSync(path.join(ROOT, 'content', d)).map((n) => fs.readFileSync(path.join(ROOT, 'content', d, n), 'utf8'))).join('\n');
 for (const img of fs.readdirSync(path.join(ROOT, 'public', 'images'))) if (!allContent.includes('/images/' + img)) fail(`public/images/${img} is not used by any content file`);
+
+// 9. hostile input: names every object inherits, a broken link, and a script that prints without end
+const appSrc = fs.readFileSync(path.join(ROOT, 'src/app.js'), 'utf8');
+const model = appSrc.slice(appSrc.indexOf('// ---- content model'), appSrc.indexOf('// ---- elements and state'));
+const odd = vm.runInNewContext(`const items = DATA; ${model}
+  ['constructor', '__proto__', 'toString'].filter((n) => find(n) || stat([n]) || stat([n, 'x']))
+    .concat(find(DATA[0].slug) ? [] : ['a real project is not found'], decode('%') === '%' ? [] : ['decode'])`, { DATA: [...c.projects, ...c.research] });
+if (odd.length) fail(`names that should not resolve: ${odd.join(', ')}`); else ok('inherited names and broken links are refused');
+const posted = [];
+const fake = { postMessage: (m) => posted.push(m), importScripts() { for (let i = 0; i < 5000; i++) fake.console.log('x'.repeat(100000)); } };
+vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'src/workers/js.worker.js'), 'utf8'), { self: fake, URL: { createObjectURL: () => '' }, Blob: class {} });
+fake.onmessage({ data: '' });
+if (posted.length > 401 || posted.some((m) => (m.s || '').length > 4000) || posted.at(-1).t !== 'done') fail(`the demo worker sent ${posted.length} messages`); else ok('the demo worker limits what it sends');
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');
 process.exit(failures ? 1 : 0);
